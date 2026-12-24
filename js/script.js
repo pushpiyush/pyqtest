@@ -1,460 +1,199 @@
-const navEntry = performance.getEntriesByType('navigation')[0];
 const examNode = document.getElementById("exam");
-const examDetailNode = document.getElementById("exam-detail");
+const examCountNode = document.getElementById("exam-count");
 const testNode = document.getElementById("test");
+const testSectionNode = document.getElementById("test-section");
 const navExamNode = document.getElementById("nav-exam-name");
 const selectYearNode = document.getElementById("select-year");
 const filterNode = document.getElementById("filter");
-const filterOptionsNode = document.getElementById("filter-options");
-const filterTypeNode = document.getElementById("filter-type");
 const filterModalNode = document.getElementById("filter-modal");
 
-// 
-const EXAMS = {
-  jee_mains: ["icons/jee_mains.webp", "icons/jee_mains.webp", "jm"],
-  jee_advanced: ["icons/jee_mains.webp", "icons/jee_mains.webp", "ja"],
-  neet: ["icons/jee_mains.webp", "icons/jee_mains.webp", "neet"],
-  cuet: ["icons/jee_mains.webp", "icons/jee_mains.webp"],
-  bitsat: ["icons/jee_mains.webp", "icons/jee_mains.webp"],
-  viteee: ["icons/jee_mains.webp", "icons/jee_mains.webp"],
-  cat: ["icons/jee_mains.webp", "icons/jee_mains.webp"],
-  gate: ["icons/jee_mains.webp", "icons/jee_mains.webp"],
-  upsc: ["icons/jee_mains.webp", "icons/jee_mains.webp"],
-  clat: ["icons/jee_mains.webp", "icons/jee_mains.webp"],
-  nda: ["icons/jee_mains.webp", "icons/jee_mains.webp"],
-  gre: ["icons/jee_mains.webp", "icons/jee_mains.webp"],
-};
-const ecardColor = 4; //number of var(--ecard) in css
-const testCardDisplayDelay = 0.1; //s
+const testCardDisplayDelay = 0.04; //s
 
-const INTRO = {
-  "3026": ["012201"],
-  "3025": ["012201"],
-  "3024": ["012701"],
-  "3023": ["012401"],
-  "3022": ["062401"],
-  "3021": ["022301"],
-  "3020": ["010601"]
-}
-let testDate = INTRO;
+let testDate = {};     // papers of the open exam: { year: ["MMDDSS"] }
+let available = {};    // content of json/available.json
+let currentExam = "";
+let filterModalOpen = false;
 
-// https://raw.githubusercontent.com/pushpiyush/test/refs/heads/main/json/${name}_date.json
-async function getTestDate(name) {
-  try {
-    const response = await fetch(`/json/${name}_date.json`);
-    if (response.ok) {
-      const text = await response.text();
-      const result = JSON.parse(text);
-      return result;
-    } else {
-      return {}; // don't remove this
-    }
-  } catch (err) {
-    console.log(`Error in fetching ${name}_date.json: \n` + err.message);
-  }
-}
-
-const MONTH_NAMES = ["", "Jan", "Feb", "March", "April", "May", "June", "July", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-function examCard(name, image, num) {
+function examCard(name, image) {
   const name2 = name.replace("_", " ").toUpperCase();
-  return `<div class="exam-card" title=${name} onclick=examCardClick(this)>
-    <img src=${image}>
+  return `<div class="exam-card" title="${name}" tabindex="0" onclick="examCardClick(this)" onkeydown="if (event.key === 'Enter') examCardClick(this)">
+    <img src="${image}" alt="">
     <h4>${name2}</h4>
   </div>`;
-
-  //style="background-color: var(--ecard${num})
 }
 
+// a test which was already given opens its latest result
 function testCard(year, date, num, name = "jee_mains") {
-  name = "jee_mains";
-  const month = MONTH_NAMES[(Number(date.slice(0, 2)))];
+  const month = MONTH_NAMES[Number(date.slice(0, 2))];
   const EXAM = `${EXAMS[name][2]}${year}${date}`;
-  /*return `<div class="test-card" style="animation: slidedown 0.3s ${(num-1)*testCardDisplayDelay}s both" onclick="window.location.href='test_preview.html#${EXAM}'">
-      <p class="result-preview"></p>
-      <p class="test-year">${year}</p>
-      <p class="test-date">${month} ${date.slice(2,4)}</p>
-      <p class="test-shift">Shift ${date.slice(5)}</p>
-      <img src="icons/arrow_right.svg">
-    </div>`*/
-  return `<div class="test-card" style="animation: slidedown 0.3s ${(num - 1) * testCardDisplayDelay}s both" onclick="window.location.href='test_preview.html#${EXAM}'">
-        <div class="test-img"><img src="/icons/jee_mains9.png" style="width: 100%; height: 100%;"></div>
+  const last = getAttempts().filter(a => a.exam === EXAM).at(-1);
+  const running = getProgress(EXAM);
+  let href = `test_preview.html#${EXAM}`;
+  let preview = "";
+  if (running) preview = t("Resume");
+  else if (last) {
+    preview = `${last.marks} / ${last.max}`;
+    href = `result.html#${last.uid}`;
+  }
+  return `<a class="test-card" style="animation-delay: ${(num - 1) * testCardDisplayDelay}s" href="${href}">
+        <img class="test-img" src="icons/jee_mains9.png" alt="">
         <div class="test-body">
-          <div class="test-date">${date.slice(2, 4)} ${month}</div>
+          <div class="test-date">${Number(date.slice(2, 4))} ${month}</div>
           <div class="test-year">${year}</div>
         </div>
-        <div class="result-preview"></div>
+        <div class="result-preview">${preview}</div>
         <div class="test-right">
-          <span class="test-shift">Shift ${date.slice(5)}</span>
-          <span class="test-arrow">→</span>
+          <span class="test-shift">${t("Shift")} ${Number(date.slice(4, 6))}</span>
+          ${ICONS.chevron}
         </div>
-    </div>`
+    </a>`;
 }
 
 function createExamCards(EXAMS) {
-  let el = "";
-  let i = 1;
-  for (let name in EXAMS) {
-    el += examCard(name, EXAMS[name][0], i % ecardColor);
-    i += 1;
-  }
-  examNode.innerHTML = el;
+  examNode.innerHTML = Object.keys(EXAMS).filter(name => available[name]) // exams without any paper are hidden
+    .map(name => examCard(name, EXAMS[name][0])).join("");
 }
 
-function createTestCards(tests, order = "dsc", name = "jee_mains") {
-  let el = "";
-  let yr = "";
-  let total = Object.values(tests).reduce((total, arr) => total + arr.length, 0);
-  let num = 1; //change it to 4 for asc delay during filtermodal close
-  for (let y in tests) {
-    tests[y].forEach((v) => {
-      if (order == "dsc") {
-        num = Math.min(total, 20);
-        el = testCard(y, v, num, name) + el;
-      } else {
-        el += testCard(y, v, num, name);
-        num += 1;
-      }
-      total -= 1;
-    });
-  }
-  testNode.innerHTML = el;
+function createTestCards(tests, order = "dsc", name = currentExam) {
+  const list = [];
+  for (let y in tests) tests[y].forEach((v) => list.push([y, v]));
+  list.sort((a, b) => (a[0] + a[1]).localeCompare(b[0] + b[1]));
+  if (order == "dsc") list.reverse();
+  testNode.innerHTML = list.map(([y, v], i) => testCard(y, v, Math.min(i + 1, 20), name)).join("")
+    || `<p class="empty">${t("No tests found.")}</p>`;
 }
 
 const SKELETON = {
-  pd: "Loading Data ...",
-  timeoutId3: null,
-  timeoutId4: null,
-
-  el: function (text) {
-    const CARDS = Array(7).fill('<div class="skeleton-test-card"></div>').join('');
-    return `
-      ${CARDS}
-      <p style="text-align: center; color: var(--ptext); font-size: 14px;">${text}</p>
-    `;
-  },
-
-  main: function () {
-    testNode.innerHTML = this.el(this.pd);
-    this.timeoutId3 = setTimeout(() => {
-      this.pd = "Taking longer than usual...";
-      testNode.innerHTML = this.el(this.pd);
-    }, 3000);
-
-    this.timeoutId4 = setTimeout(() => {
-      this.pd = "Give a cheers for your patience...";
-      testNode.innerHTML = this.el(this.pd);
-    }, 10000);
-  },
-
-  clear: function () {
-    if (this.timeoutId3) {
-      clearTimeout(this.timeoutId3);
-      this.timeoutId3 = null;
-    }
-    if (this.timeoutId4) {
-      clearTimeout(this.timeoutId4);
-      this.timeoutId4 = null;
-    }
-    this.pd = "Loading Data ...";
+  main: function (text = t("Loading ...")) {
+    testNode.innerHTML = `${'<div class="skeleton-test-card"></div>'.repeat(4)}<p class="empty">${text}</p>`;
   }
 };
 
-
 function createYearFilter(tests, year = false) {
-  let yr = "";
-  for (let y in tests) {
-    if (year && y == year) {
-      yr = `<p title="${y}" onclick="selectYearFilter(this.title)" class="active">${y}</p>` + yr;
-    } else {
-      yr = `<p title="${y}" onclick="selectYearFilter(this.title)">${y}</p>` + yr;
-    }
-  }
-  if (!year) {
-    yr = `<p title="Reset" class="reset" onclick="">Reset</p>` + yr;
-  } else {
-    yr = `<p title="Reset" class="reset active" onclick="selectYearFilter(this.title)">Reset</p>` + yr;
-  }
-
-  selectYearNode.innerHTML = yr;
+  const button = (value, label, active) => `<button type="button" title="${value}" class="${active ? "active" : ""}" onclick="selectYearFilter(this.title)">${label}</button>`;
+  selectYearNode.innerHTML = button("All", t("All"), !year)
+    + Object.keys(tests).sort().reverse().map(y => button(y, y, y == year)).join("");
 }
 
 function changeExamName(name) {
-  const name2 = name.split("_").at(-1).toUpperCase();
-  const myDiv = navExamNode.firstElementChild;
-  myDiv.style.animation = "godown 0.5s ease-in";
-  setTimeout((() => {
-    myDiv.textContent = `${name2}`;
-    myDiv.style.color = "var(--ptext)";
-    myDiv.style.animation = " comedown 0.5s ease-out";
-  }), 500);
-  setTimeout((() => {
-    myDiv.style.borderBottom = "2px solid var(--brand)";
-  }), 1000);
-  navExamNode.title = `${name}`;
+  navExamNode.textContent = name ? `/ ${name.replace("_", " ").toUpperCase()}` : "";
 }
 
-//has got issue. Currently not functional
-function navExamNameClick(title) {
-  if (title == "exam") {
-  } else {
-    /*  //window.location.assign(`index.html#${title}`);
-     history.pushState(null, "", `#${title}`);
-     openExamDetail(title);*/
-  }
+// goes back to the exam list
+function navExamNameClick() {
+  if (currentExam) window.location.hash = "";
 }
 
-async function openExamDetail(name, his = true) {
-  const style = document.createElement('style');
-  style.textContent = `#exam-section h3::after { background: linear-gradient(to right, transparent, var(--bgcolor), transparent); animation: glint 1.5s ease-in-out forwards; }`;
-
+function openExamDetail(name) {
+  currentExam = name;
+  testDate = available[name];
   examNode.classList.add("hide");
-  examDetailNode.classList.remove("hide");
-  examDetailNode.firstElementChild.firstElementChild.setAttribute("src", EXAMS[name][1]);
-  examDetailNode.parentElement.getElementsByTagName("h3")[0].textContent = name.replace("_", " ").toUpperCase();
-  document.head.appendChild(style);
+  examCountNode.classList.remove("hide");
+  testSectionNode.classList.remove("hide");
 
-  // Check if listener exists to prevent duplicates
-  if (!window.popStateListenerAdded) {
-    window.addEventListener("popstate", () => location.reload());
-    window.popStateListenerAdded = true;
-  }
-
-  if (his) {
-    history.pushState(null, "", `#${name}`);
-  }
+  const ids = Object.entries(testDate).flatMap(([y, list]) => list.map(d => `${EXAMS[name][2]}${y}${d}`));
+  const done = new Set(getAttempts().map(a => a.exam).filter(id => ids.includes(id)));
+  const values = examCountNode.querySelectorAll(".val");
+  [done.size, ids.length, Object.keys(testDate).length].forEach((v, i) => {
+    values[i].dataset.count = v;
+    countUp(values[i]);
+  });
 
   changeExamName(name);
-  SKELETON.main();
-
-  console.log(`Fetching data for ${name}`);
-  let time = Date.now();
-  testDate = await getTestDate(name);
-  console.log(`Data Fetched Successfully.\nTime taken: ${Date.now() - time}ms\ntestDate:`, testDate);
-  SKELETON.clear();
-
-  createTestCards(testDate, "dsc", name);
-  createYearFilter(testDate);
   createYearOptions(testDate);
+  resetFilter();
+  createYearFilter(testDate);
+}
+
+function showExamList() {
+  currentExam = "";
+  testDate = {};
+  examNode.classList.remove("hide");
+  examCountNode.classList.add("hide");
+  testSectionNode.classList.add("hide");
+  changeExamName("");
+  createExamCards(EXAMS);
+}
+
+// index.html#jee_mains opens the exam, index.html shows the exam list
+function route() {
+  const name = window.location.hash.slice(1);
+  if (available[name]) openExamDetail(name);
+  else showExamList();
 }
 
 function selectYearFilter(year) {
-  if (year == "Reset") {
-    createTestCards(testDate);
-    createYearFilter(testDate);
-    createYearOptions(testDate);
+  createTestCards(year == "All" ? testDate : { [year]: testDate[year] });
+  createYearFilter(testDate, year == "All" ? false : year);
+}
+
+async function loadHome() {
+  testSectionNode.classList.remove("hide");
+  SKELETON.main();
+  try {
+    available = await getAvailable();
+  } catch (err) {
+    console.log("Error in fetching available.json: " + err.message);
+    SKELETON.main(t("Could not load. Please refresh."));
     return;
   }
-  const newDate = {};
-  for (let y in testDate) {
-    if (y == year) {
-      newDate[y] = testDate[y];
-    }
-  }
-
-  createTestCards(newDate);
-  createYearFilter(testDate, year);
+  route();
 }
 
-if (navEntry.type === 'reload') {
-  const h = window.location.hash;
-  if (h != "") {
-    const n = h.slice(1);
-    openExamDetail(n, false);
-  }
+function examCardClick(node) {
+  window.location.hash = node.title;
 }
 
-createExamCards(EXAMS);
-createTestCards(testDate);
-createYearFilter(testDate);
-createYearOptions(testDate);
-
-function examCardClick(t) {
-  let cardWidth = t.offsetWidth;
-  let vW = examNode.clientWidth;
-  let scrollLeft = examNode.scrollLeft;
-  let cardLeft = t.offsetLeft;
-  let currentLeft = cardLeft - scrollLeft;
-  let currentX = currentLeft + cardWidth / 2;
-  let moveX = vW / 2 - currentX;
-  let reqScaleX = (vW - 40) / cardWidth;
-
-  t.style.transform = `translateX(${moveX}px) scaleX(${reqScaleX})`;
-
-  setTimeout(() => { openExamDetail(t.title) }, 250);
+function setFilterButton() {
+  filterNode.innerHTML = `${ICONS.filter}<span>${t(filterModalOpen ? "Apply" : "Filter")}</span>`;
 }
-
-const ftcn = filterTypeNode.children;
-ftcn[1].classList.add("active");
-let ticking = false;
-let p = 0;
-let recentFT = ftcn[1];
-
-filterOptionsNode.addEventListener("scroll", () => {
-  if (!ticking) {
-    requestAnimationFrame(() => {
-      let l = Number(filterOptionsNode.scrollLeft.toFixed());
-      let w = filterOptionsNode.offsetWidth;
-      let n = Number((l / w).toFixed());
-      if (n > p || n < p) {
-        recentFT.classList.remove("active");
-        ftcn[n + 1].classList.add("active");
-        recentFT = ftcn[n + 1];
-        p = n;
-      }
-      ticking = false;
-    });
-    ticking = true;
-  }
-});
-
-Array.from(ftcn).forEach((ch, index) => {
-  if (index == 0) {
-    ch.addEventListener("click", () => {
-      filterOptionsNode.scrollTo({
-        left: filterOptionsNode.offsetWidth * (index),
-        behavior: 'smooth'
-      });
-      document.querySelectorAll('#filter-options input').forEach(input => {
-        input.checked = input.defaultChecked;
-      });
-    });
-    return;
-  }
-  ch.addEventListener("click", () => {
-    filterOptionsNode.scrollTo({
-      left: filterOptionsNode.offsetWidth * (index - 1),
-      behavior: 'smooth'
-    });
-  })
-});
-
-let filterModalOpen = false;
-let ow = filterNode.clientWidth;
-filterNode.style.minWidth = `${ow}px`;
 
 function openFilterModal() {
-  if (filterModalOpen) {
-    filterNode.style.animation = "rotatex-anticlock 0.2s"
-    applyFilter();
-    setTimeout(() => {
-      filterNode.innerHTML = `Filter<span class="material-symbols-outlined">filter_list</span>`;
-      filterNode.style.animation = "rotatex-anticlock2 0.2s"
-    }, 200);
-    filterModalNode.style.maxHeight = "0px";
-  } else {
-    filterNode.style.animation = "rotatex-clock 0.2s"
-    setTimeout(() => {
-      filterNode.innerHTML = `Apply<span class="material-symbols-outlined" style="transform: rotate(180deg);">filter_list</span>`;
-      filterNode.style.animation = "rotatex-clock2 0.2s"
-    }, 200);
-    filterModalNode.style.maxHeight = "300px";
-  }
+  if (filterModalOpen) applyFilter();
   filterModalOpen = !filterModalOpen;
+  filterModalNode.classList.toggle("open", filterModalOpen);
+  setFilterButton();
+}
+
+function resetFilter() {
+  filterModalNode.querySelectorAll("input").forEach(input => { input.checked = input.defaultChecked; });
+  createTestCards(testDate);
+  createYearFilter(testDate);
+}
+
+function getChecked(name) {
+  return Array.from(document.querySelectorAll(`input[name=${name}]:checked`)).map((e) => e.value);
 }
 
 function applyFilter() {
-  const sort = Array.from(document.querySelectorAll("input[name=sort]:checked")).map((e) => { return e.value });
-  const evaluated = Array.from(document.querySelectorAll("input[name=au]:checked")).map((e) => { return e.value });
-  const year = Array.from(document.querySelectorAll("input[name=yf]:checked")).map((e) => { return e.value });
-  const shift = Array.from(document.querySelectorAll("input[name=shift]:checked")).map((e) => { return e.value });
-  const session = Array.from(document.querySelectorAll("input[name=session]:checked")).map((e) => { return e.value });
-
+  const sort = getChecked("sort")[0];
+  const evaluated = getChecked("au");
+  const year = getChecked("yf");
+  const shift = getChecked("shift");
+  const session = getChecked("session");
+  const done = new Set(getAttempts().map(a => a.exam));
 
   const newDate = {};
-  // filtering year
   year.forEach((y) => {
-    if (testDate[y]) {
-      newDate[y] = [...testDate[y]];
-      //If we do newDate[y] = testDate[y]. newDate[y] will copy the reference and not the value. Hence, any change in newDate[y] will also change testDate[y]
-    }
+    if (!testDate[y]) return;
+    const list = testDate[y].filter(p => {
+      const status = done.has(`${EXAMS[currentExam][2]}${y}${p}`) ? "attempt" : "unattempt";
+      const part = Number(p.slice(0, 2)) <= 3 ? "01" : "02"; // Jan-March: First session, later: Second
+      return shift.includes(p.slice(4, 6)) && session.includes(part) && evaluated.includes(status);
+    });
+    if (list.length) newDate[y] = list;
   });
 
-  //filtering shift
-  for (let d in newDate) {
-    newDate[d] = newDate[d].filter(p => shift.includes(p.slice(4, 6)));
-  }
-
-  //filtering session
-  /* for (let d in newDate) {
-   newDate[d] = newDate[d].filter(p => session.includes(p.slice(6, 8)));
-   }
-   */
-
-  for (let d in newDate) {
-    if (newDate[d].length == 0) {
-      delete newDate[d];
-    }
-  }
-
   createTestCards(newDate, sort);
-  createYearFilter(testDate, "dummy");
+  createYearFilter(testDate);
 }
 
 function createYearOptions(test) {
-  let yr = "";
-  for (let y in test) {
-    yr = `<label><input type="checkbox" name="yf" value="${y}" checked onclick="yearOptionsSelect()">${y}</label>` + yr;
-  }
-  yr = `<label><input id="all-year" type="checkbox" name="reset" value="all" checked onclick="allYearOptionsSelect(this)">All</label><label></label>` + yr;
-  document.getElementById("years-options").innerHTML = yr;
+  document.getElementById("years-options").innerHTML = Object.keys(test).sort().reverse()
+    .map(y => `<label class="checks"><input type="checkbox" name="yf" value="${y}" checked><span>${y}</span></label>`).join("");
 }
 
-function yearOptionsSelect() {
-  const year = Array.from(document.querySelectorAll("input[name=yf]:checked")).map((e) => { return e.value });
-  const a = document.querySelector("input[name=reset]");
-  if (year.length == Object.keys(testDate).length) {
-    a.checked = true;
-  } else {
-    a.checked = false;
-  }
-}
-
-function allYearOptionsSelect(t) {
-  if (t.checked) {
-    Array.from(document.querySelectorAll("input[name=yf]")).forEach((e) => { e.checked = true });
-  } else {
-    Array.from(document.querySelectorAll("input[name=yf]")).forEach((e) => { e.checked = false });
-  }
-}
-
-
-/*
-Functions of Test Section
-
------testCard(year, date, num)
-To create html tags and details for a card
-
------createTestCards(test, order="dsc")
-To create all the test CARDS of given test with testCard function and place then using innerHTML.
-It will call testCard()
-
------createYearFilter(tests, year=false)
-To create reset, and other year buttons that are directly visible under #year-filter tag.
-
------selectYearFilter(year)
-Function that runs when any (directly visible) year or reset button is selected
-It will sort the data and call createTestCards() and createYearFilter()
-
------openFilterModal()
-Function that executes when "Filter" button is clicked.It calls createYearOptions(). If that button is "OK", it calls applyFilter()
-
------applyFilter()
-Function that takes all value of filter options and sort the data accordingly and calls createTestCards() and createYearFilter(). createYearFilter is called to activate the reset button and deactivate(remove border) any selected year options.
-
------createYearOptions(test)
-To create options for Year in #filter-modal.
-
-*/
-
-
-
-
-/*
-----------------------    TO   DO    ----------------------
-1. Fetching data from server takes time and while those time, the previous-INTRO test CARDS are still there. Replace them with skeleton screens with shimmer effect.
-
-
-
-
-*/
+setFilterButton();
+window.addEventListener("hashchange", route);
+window.addEventListener("pageshow", (e) => { if (e.persisted) route(); }); // refresh scores on browser back
+loadHome();

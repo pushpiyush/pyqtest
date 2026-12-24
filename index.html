@@ -1,150 +1,49 @@
 <!DOCTYPE html>
 <html data-theme="dark">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PYQtest</title>
-    <!-- Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=account_circle,close,filter_list,menu&display=block" />
-    <!-- Stylesheets -->
-    <link rel="stylesheet" href="styles/header.css" type="text/css">
-    <link rel="stylesheet" href="styles/styles.css" type="text/css">
-    <!-- Scripts -->
-    <script src="js/script.js" defer></script> 
-    <script src="js/header.js" defer></script> 
-    <script>
-      // Apply saved or default theme on load
-      const THEME_NAME = localStorage.getItem("theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-      document.documentElement.setAttribute("data-theme", `${THEME_NAME}`);
-    </script>
-  </head>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PYQtest</title>
+  <script src="js/boot.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/theme.css">
+  <link rel="stylesheet" href="styles/header.css">
+  <link rel="stylesheet" href="styles/styles.css">
+  <script src="js/i18n.js" defer></script>
+  <script src="js/store.js" defer></script>
+  <script src="js/common.js" defer></script>
+  <script src="js/header.js" defer></script>
+  <script src="js/script.js" defer></script>
+  
+</head>
 <body>
-  
-  <!-- Main Header -->
-  <header>
-  </header>
-  
-  <!-- Mobile Menu Modal 
-  <article id="menu-modal" class="hide" onclick="menuModalClick(event)">
-  </article>-->
-  
-  <!-- Navigation Breadcrumbs -->
-  <nav>
-    <div id="nav-exam-name" title="exam" onclick="navExamNameClick(this.title)"><span>EXAM</span></div>
-    <div id="nav-exam-year"><span>YEAR</span></div>
-  </nav>
-   
-  <!-- Exam Selection Section -->  
-  <section id="exam-section">
-    <h3>EXAMS</h3>
-    
-    <!-- Exam List -->
-    <div id="exam">
-    </div>
-  
-    <!-- Exam Details & Statistics -->
-    <div id="exam-detail" class="hide">
-      <span><img></span>
-      <div id="exam-count">
-        <div class="count-card" style="background: var(--brand); border: 1px solid var(--brand)">
-          <div class="val" style="color: var(--bgcolor);">0</div>
-          <div class="lbl" style="color: var(--bgcolor); opacity: 0.8;">Test Attempted</div>
-        </div>
-        <div class="count-card">
-          <div class="val">10</div>
-          <div class="lbl">Tests</div>
-        </div>
-        <div class="count-card">
-          <div class="val">2</div>
-          <div class="lbl">Year</div>
-        </div>
+  <header></header>
+  <main>
+    <div class="intro"><h2 data-i18n>Practise real previous year papers, free.</h2></div>
+    <div id="crumbs"><button type="button" onclick="navExamNameClick()" data-i18n>Exams</button><span id="nav-exam-name"></span></div>
+
+    <section id="exam-section">
+      <div id="exam"></div>
+      <div id="exam-count" class="hide">
+        <div class="count-card"><div class="val">0</div><div class="lbl" data-i18n>Attempted</div></div>
+        <div class="count-card"><div class="val">0</div><div class="lbl" data-i18n>Tests</div></div>
+        <div class="count-card"><div class="val">0</div><div class="lbl" data-i18n>Years</div></div>
       </div>
-    </div>
-  </section>
-  
-  <!-- Tests Section -->
-  <section id="test-section">
-    <h3>TESTS</h3>
-    
-    <!-- Filters Top Bar -->
-    <div id="year-filter">
-      <div id="select-year">
+    </section>
+
+    <section id="test-section" class="hide">
+      <h3 class="section-title" data-i18n>Tests</h3>
+      <div id="year-filter">
+        <div id="select-year"></div>
+        <button id="filter" class="btn ghost" type="button" onclick="openFilterModal()"></button>
       </div>
-      <button id="filter" type="button" onclick="openFilterModal()">
-        Filter<span class="material-symbols-outlined">filter_list</span>
-      </button>
-    </div>
-    
-    <!-- Filter Modal Options -->
-    <div id="filter-modal">
-        <div id="filter-type">
-          <div id="reset-filter">Reset</div>
-          <div id="sort-by">Sort By</div>
-          <div id="eval-stat">Evaluation</div>
-          <div id="years">Year</div>
-          <div id="shift">Shift</div>
-          <div id="session">Session</div>
-        </div>
-        <div id="filter-options">
-          <div id="sort-by-options">
-            <label>
-            <input type="radio" name="sort" value="dsc" checked>Year (new to old)
-            </label>
-            <label>
-            <input type="radio" name="sort" value="asc">Year (old to new)
-            </label>
-          </div>
-          <div id="eval-stat-options">
-            <label>
-            <input type="checkbox" name="au" value="attempt" checked>Attempted
-            </label>
-            <label>
-            <input type="checkbox" name="au" value="unattempt" checked>Unattempted
-            </label>
-          </div>
-          <div id="years-options">
-            <label><input type="checkbox" name="yf" value="all" checked>All</label>
-          </div>
-          <div id="shift-options">
-            <label>
-            <input type="checkbox" name="shift" value="01" checked>Ist
-            </label>
-            <label>
-            <input type="checkbox" name="shift" value="02" checked>IInd
-            </label>
-          </div>
-          <div id="session-options">
-            <label>
-            <input type="checkbox" name="session" value="01" checked>First
-            </label>
-            <label>
-            <input type="checkbox" name="session" value="02" checked>Second
-            </label>
-          </div>
-        </div>
-      </div>
-      
-    <!-- Tests List Container -->
-    <div id="test">
-      <div class="test-card">
-        <div class="test-img"></div>
-        <div class="test-body">
-          <div class="test-date">22 Jan</div>
-          <div class="test-year">2026</div>
-        </div>
-        <div class="result-preview"></div>
-        <div class="test-right">
-          <span class="test-shift">Shift 1</span>
-          <span class="test-arrow">→</span>
-        </div>
-    </div>
-      <div class="skeleton-test-card"></div>
-    </div>
-  </section>
-  
-  <!-- Footer -->
-  <footer>
-  </footer>
+      <div id="filter-modal"><div><div class="filter-box">
+        <div class="filter-group"><b data-i18n>Sort By</b><label class="checks"><input type="radio" name="sort" value="dsc" checked><span data-i18n>Newest first</span></label><label class="checks"><input type="radio" name="sort" value="asc"><span data-i18n>Oldest first</span></label></div><div class="filter-group"><b data-i18n>Status</b><label class="checks"><input type="checkbox" name="au" value="attempt" checked><span data-i18n>Attempted</span></label><label class="checks"><input type="checkbox" name="au" value="unattempt" checked><span data-i18n>Unattempted</span></label></div><div class="filter-group"><b data-i18n>Year</b><div id="years-options"></div></div><div class="filter-group"><b data-i18n>Shift</b><label class="checks"><input type="checkbox" name="shift" value="01" checked><span data-i18n>1</span></label><label class="checks"><input type="checkbox" name="shift" value="02" checked><span data-i18n>2</span></label></div><div class="filter-group"><b data-i18n>Session</b><label class="checks"><input type="checkbox" name="session" value="01" checked><span data-i18n>First</span></label><label class="checks"><input type="checkbox" name="session" value="02" checked><span data-i18n>Second</span></label></div>
+        <div class="actions"><button type="button" class="btn ghost" onclick="resetFilter()" data-i18n>Reset</button></div>
+      </div></div></div>
+      <div id="test"></div>
+    </section>
+  </main>
+  <footer></footer>
 </body>
 </html>

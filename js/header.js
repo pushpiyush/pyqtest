@@ -1,143 +1,109 @@
-// DOM Element References
+// Add your payment details here. Nothing else needs to be changed.
+const COFFEE = { upi: "", link: "" };   // e.g. { upi: "name@bank", link: "https://buymeacoffee.com/name" }
+
 const headerNode = document.getElementsByTagName("header")[0];
 const footerNode = document.getElementsByTagName("footer")[0];
 let menuOpen = false;
-let themeModalOpen = false;
 
-// Inject header HTML content
-headerNode.innerHTML = `<span class="material-symbols-outlined" id="header-menu" onclick="toggleMenu()" title="menu">menu</span>
+const THEMES = { light: "Sand", dark: "Midnight", light2: "Ocean", dark2: "Forest", light3: "Lilac", dark3: "Neon", light4: "Indigo", dark4: "Nebula" };
+const NAV = [["index.html", "home", "Home"], ["result.html", "results", "Results"], ["progress.html", "progress", "Progress"], ["bookmarks.html", "bookmark", "Bookmarks"]];
+const PAGE = location.pathname.split("/").pop() || "index.html";
+
+headerNode.innerHTML = `<button type="button" class="icon-btn" id="header-menu" onclick="toggleMenu()" title="${t("Menu")}">${ICONS.menu}</button>
 <h1 id="header-title" title="PYQtest" onclick="window.location.assign('index.html')">PYQ<em>test</em></h1>
-<span class="material-symbols-outlined" id="profile" title="profile" onclick="window.location.assign('result.html')">account_circle</span>
-`;
+<a class="icon-btn" href="bookmarks.html" title="${t("Bookmarks")}">${ICONS.bookmark}</a>`;
 
-// Inject footer HTML content
-footerNode.innerHTML = `<p>© 2025 PYQtest.</p>
-    <p>(●'◡'●)</p>
-    <div style="display: flex; justify-content: center; align-items: center; gap: 8px;">
-      <span>
-      <svg xmlns="http://www.w3.org/2000/svg" fill="#000000" width="20px" height="20px" viewBox="0 -0.5 25 25">
-        <path d="m12.301 0h.093c2.242 0 4.34.613 6.137 1.68l-.055-.031c1.871 1.094 3.386 2.609 4.449 4.422l.031.058c1.04 1.769 1.654 3.896 1.654 6.166 0 5.406-3.483 10-8.327 11.658l-.087.026c-.063.02-.135.031-.209.031-.162 0-.312-.054-.433-.144l.002.001c-.128-.115-.208-.281-.208-.466 0-.005 0-.01 0-.014v.001q0-.048.008-1.226t.008-2.154c.007-.075.011-.161.011-.249 0-.792-.323-1.508-.844-2.025.618-.061 1.176-.163 1.718-.305l-.076.017c.573-.16 1.073-.373 1.537-.642l-.031.017c.508-.28.938-.636 1.292-1.058l.006-.007c.372-.476.663-1.036.84-1.645l.009-.035c.209-.683.329-1.468.329-2.281 0-.045 0-.091-.001-.136v.007c0-.022.001-.047.001-.072 0-1.248-.482-2.383-1.269-3.23l.003.003c.168-.44.265-.948.265-1.479 0-.649-.145-1.263-.404-1.814l.011.026c-.115-.022-.246-.035-.381-.035-.334 0-.649.078-.929.216l.012-.005c-.568.21-1.054.448-1.512.726l.038-.022-.609.384c-.922-.264-1.981-.416-3.075-.416s-2.153.152-3.157.436l.081-.02q-.256-.176-.681-.433c-.373-.214-.814-.421-1.272-.595l-.066-.022c-.293-.154-.64-.244-1.009-.244-.124 0-.246.01-.364.03l.013-.002c-.248.524-.393 1.139-.393 1.788 0 .531.097 1.04.275 1.509l-.01-.029c-.785.844-1.266 1.979-1.266 3.227 0 .025 0 .051.001.076v-.004c-.001.039-.001.084-.001.13 0 .809.12 1.591.344 2.327l-.015-.057c.189.643.476 1.202.85 1.693l-.009-.013c.354.435.782.793 1.267 1.062l.022.011c.432.252.933.465 1.46.614l.046.011c.466.125 1.024.227 1.595.284l.046.004c-.431.428-.718 1-.784 1.638l-.001.012c-.207.101-.448.183-.699.236l-.021.004c-.256.051-.549.08-.85.08-.022 0-.044 0-.066 0h.003c-.394-.008-.756-.136-1.055-.348l.006.004c-.371-.259-.671-.595-.881-.986l-.007-.015c-.198-.336-.459-.614-.768-.827l-.009-.006c-.225-.169-.49-.301-.776-.38l-.016-.004-.32-.048c-.023-.002-.05-.003-.077-.003-.14 0-.273.028-.394.077l.007-.003q-.128.072-.08.184c.039.086.087.16.145.225l-.001-.001c.061.072.13.135.205.19l.003.002.112.08c.283.148.516.354.693.603l.004.006c.191.237.359.505.494.792l.01.024.16.368c.135.402.38.738.7.981l.005.004c.3.234.662.402 1.057.478l.016.002c.33.064.714.104 1.106.112h.007c.045.002.097.002.15.002.261 0 .517-.021.767-.062l-.027.004.368-.064q0 .609.008 1.418t.008.873v.014c0 .185-.08.351-.208.466h-.001c-.119.089-.268.143-.431.143-.075 0-.147-.011-.214-.032l.005.001c-4.929-1.689-8.409-6.283-8.409-11.69 0-2.268.612-4.393 1.681-6.219l-.032.058c1.094-1.871 2.609-3.386 4.422-4.449l.058-.031c1.739-1.034 3.835-1.645 6.073-1.645h.098-.005zm-7.64 17.666q.048-.112-.112-.192-.16-.048-.208.032-.048.112.112.192.144.096.208-.032zm.497.545q.112-.08-.032-.256-.16-.144-.256-.048-.112.08.032.256.159.157.256.047zm.48.72q.144-.112 0-.304-.128-.208-.272-.096-.144.08 0 .288t.272.112zm.672.673q.128-.128-.064-.304-.192-.192-.32-.048-.144.128.064.304.192.192.32.044zm.913.4q.048-.176-.208-.256-.24-.064-.304.112t.208.24q.24.097.304-.096zm1.009.08q0-.208-.272-.176-.256 0-.256.176 0 .208.272.176.256.001.256-.175zm.929-.16q-.032-.176-.288-.144-.256.048-.224.24t.288.128.225-.224z"/>
-      </svg>
-    </span>
-      <a href="https://github.com/pushpiyush" target="_blank">pushpiyush</a>
-  </div>`;
+footerNode.innerHTML = `<p>© ${new Date().getFullYear()} PYQtest</p><p>(●'◡'●)</p><a href="https://github.com/pushpiyush" target="_blank">pushpiyush</a>`;
 
-// Create and append off canvas menu modal element right after header node
 const menuModalNode = document.createElement("article");
 menuModalNode.id = "menu-modal";
-menuModalNode.classList.add("hide");
-menuModalNode.setAttribute("onclick", "menuModalClick(event)");
-menuModalNode.setAttribute("onkeydown", "menuModalEsc(event)"); // having problem here *e2
-headerNode.append(menuModalNode);
+document.body.append(menuModalNode);
 
-// Inject menu modal HTML content
+const row = (icon, label, attrs, tag = "button") => `<${tag} class="option" ${attrs}>${ICONS[icon]}<span>${t(label)}</span></${tag}>`;
+
 menuModalNode.innerHTML = `<div id="menu">
-    <div class="option">
-      <p>Language</p>
+  <div class="panel" id="panel-main">
+    <p class="menu-title">PYQ<em>test</em></p>
+    ${NAV.map(([href, icon, label]) => row(icon, label, `href="${href}"${PAGE === href ? ' aria-current="page"' : ""}`, "a")).join("")}
+    <hr>
+    ${row("theme", "Theme", `onclick="openPanel('theme')"`)}
+    ${row("language", "Language", `onclick="openPanel('language')"`)}
+    ${row("coffee", "Buy Me A Coffee", `onclick="openPanel('coffee')"`)}
+    <hr>
+    ${row("faq", "FAQs", 'href="about.html#faq"', "a")}
+    ${row("terms", "Terms & Conditions", 'href="about.html#terms"', "a")}
+    ${row("about", "About Us", 'href="about.html"', "a")}
+  </div>
+  <div class="panel sub" id="panel-theme">
+    <button class="option back" onclick="openPanel()">${ICONS.chevron}<span>${t("Theme")}</span></button>
+    <div class="theme-grid">
+      ${Object.entries(THEMES).map(([key, name]) => `<button type="button" class="theme-card" data-theme="${key}" onclick="theme.changeTheme('${key}')">
+        <span class="preview"><i></i><i></i><i></i></span><span>${name}</span></button>`).join("")}
     </div>
-    <div class="option" onclick="openThemeModal()">
-      <p>Theme</p>
-    </div>
-    <div class="option">
-      <div>Buy Me A Coffee</div>
-    </div>
-    <div class="option">
-      <div>FAQs</div>
-    </div>
-    <div class="option">
-      <div>Terms & Conditions</div>
-    </div>
-    <div class="option last-option" onclick="window.location.assign('about.html')">
-      <p>About Us</p>
-    </div>
-    <div id="theme-modal">
-      <div class="option" onclick="theme.changeTheme('light')">Light</div>
-      <div class="option" onclick="theme.changeTheme('dark')">Dark</div>
-      <div class="option" onclick="theme.changeTheme('light2')">Light 2</div>
-      <div class="option" onclick="theme.changeTheme('dark2')">Dark 2</div>
-      <div class="option" onclick="theme.changeTheme('light3')">Light 3</div>
-      <div class="option" onclick="theme.changeTheme('dark3')">Dark 3</div>
-      <div class="option" onclick="theme.changeTheme('light4')">Light 4</div>
-      <div class="option" onclick="theme.changeTheme('dark4')">Dark 4</div>
-      <div class="option" onclick="theme.changeTheme('light5')">Light 5</div>
-      <div class="option" onclick="theme.changeTheme('dark5')">Dark 5</div>
-    </div>
-  </div>`;
+  </div>
+  <div class="panel sub" id="panel-language">
+    <button class="option back" onclick="openPanel()">${ICONS.chevron}<span>${t("Language")}</span></button>
+    <button class="option lang" data-lang="en" onclick="changeLanguage('en')">English</button>
+    <button class="option lang" data-lang="hi" onclick="changeLanguage('hi')">हिन्दी</button>
+  </div>
+  <div class="panel sub" id="panel-coffee">
+    <button class="option back" onclick="openPanel()">${ICONS.chevron}<span>${t("Buy Me A Coffee")}</span></button>
+    <div class="coffee"></div>
+  </div>
+</div>`;
 
-// DOM Element References after injection
 const menuNode = document.getElementById("menu");
 const headerMenuNode = document.getElementById("header-menu");
-const themeModalNode = document.getElementById("theme-modal");
 
-// function to toggle the side menu visibility
+function renderCoffee() {
+  const node = menuNode.querySelector(".coffee");
+  let html = `<div class="cup">${ICONS.coffee}</div><p>${t("PYQtest is free. If it helped you, you can support it.")}</p>`;
+  if (COFFEE.upi) {
+    html += `<p><b>${esc(COFFEE.upi)}</b></p><button type="button" class="btn ghost" id="copy-upi">${t("Copy UPI ID")}</button>
+      <a class="btn" href="upi://pay?pa=${encodeURIComponent(COFFEE.upi)}&pn=PYQtest&cu=INR">${t("Support")} (UPI)</a>`;
+  }
+  if (COFFEE.link) html += `<a class="btn" href="${esc(COFFEE.link)}" target="_blank" rel="noopener">${t("Support")}</a>`;
+  if (!COFFEE.upi && !COFFEE.link) html += `<p><small>${t("Support link is coming soon. Thank you!")}</small></p>`;
+  node.innerHTML = html;
+  node.querySelector("#copy-upi")?.addEventListener("click", (e) => {
+    navigator.clipboard?.writeText(COFFEE.upi).then(() => { e.target.textContent = t("Copied"); });
+  });
+}
+renderCoffee();
+
+function openPanel(name) {
+  menuNode.querySelectorAll(".panel.sub").forEach(p => p.classList.toggle("open", p.id === `panel-${name}`));
+}
+
 function toggleMenu() {
-  const c = menuModalNode.classList;
-  menuAnimation();
-  if (menuOpen) {
-    // Close menu
-    menuNode.style.animation = "slideleft 0.4s ease-in-out";
-    setTimeout((() => c.add("hide")), 400);
-    if (themeModalOpen) openThemeModal();
-    menuOpen = !menuOpen;
-  } else if (!menuOpen) {
-    // Open menu
-    if (c.contains("hide")) {
-      c.remove("hide");
-      menuNode.style.animation = "slideright 0.4s ease-in-out";
-      menuOpen = !menuOpen;
-    }
-  }
+  menuOpen = !menuOpen;
+  menuModalNode.classList.toggle("open", menuOpen);
+  headerMenuNode.innerHTML = menuOpen ? ICONS.close : ICONS.menu;
+  headerMenuNode.classList.toggle("spin", menuOpen);
+  if (!menuOpen) openPanel();
 }
 
-// closes menu if clicked outside of it
-function menuModalClick(event) {
-  if (!event.target.closest("#menu")) {
-    toggleMenu();
-  }
-}
+menuModalNode.addEventListener("click", (event) => { if (event.target === menuModalNode) toggleMenu(); });
+document.addEventListener("keydown", (event) => { if (event.key === "Escape" && menuOpen) toggleMenu(); });
 
-// having problem here *e2
-function menuModalEsc(event){
-  console.log("esc pressed");
-  toggleMenu();
-}
-
-// TODO: replace setTimeout with animationend event listener
-// Handles the rotation and icon change of the menu button
-function menuAnimation() {
-  if (menuOpen) {
-    // Animate to 'menu' icon
-    headerMenuNode.style.animation = "rotate-clock 0.2s ease-in";
-    setTimeout((() => {
-      headerMenuNode.innerHTML = "menu";
-      headerMenuNode.style.animation = "rotate-clock2 0.2s ease-out";
-    }), 200);
-  } else {
-    // Animate to 'close' icon
-    headerMenuNode.style.animation = "rotate-anticlock 0.2s ease-in";
-    setTimeout((() => {
-      headerMenuNode.innerHTML = "close";
-      headerMenuNode.style.animation = "rotate-anticlock2 0.2s ease-out";
-    }), 200);
-  }
-}
-
-// Theme management object
 const theme = {
-  get getTheme() {
-    return localStorage.getItem("theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-  },
   changeTheme(themeName) {
-    document.documentElement.setAttribute("data-theme", `${themeName}`);
+    document.documentElement.setAttribute("data-theme", themeName);
     localStorage.setItem("theme", themeName);
+    markChoices();
   }
+};
+
+function changeLanguage(lang) {
+  localStorage.setItem("lang", lang);
+  window.location.reload();
 }
 
-// Toggles the theme selection modal
-function openThemeModal() {
-  themeModalNode.classList.toggle('open');
-  themeModalOpen = themeModalNode.classList.contains('open');
+function markChoices() {
+  const current = document.documentElement.getAttribute("data-theme");
+  menuNode.querySelectorAll(".theme-card").forEach(e => e.classList.toggle("active", e.dataset.theme === current));
+  menuNode.querySelectorAll(".lang").forEach(e => e.classList.toggle("active", e.dataset.lang === LANG));
 }
-
-// Apply saved or default theme on load
-// theme.changeTheme(theme.getTheme);
+markChoices();
+applyI18n();
+reveal();

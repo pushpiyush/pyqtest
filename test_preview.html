@@ -1,37 +1,40 @@
 <!DOCTYPE html>
-<html>
+<html data-theme="light">
   <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width", initial-scale="1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TEST PREVIEW</title>
     <link href="https://fonts.googleapis.com/css?family=Roboto:300italic,400italic,500italic,700italic" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/lz-string/libs/lz-string.min.js"></script>
+    <script src="js/boot.js"></script>
+    <link rel="stylesheet" href="styles/theme.css">
+    <script src="js/i18n.js"></script>
+    <script src="js/store.js"></script>
   </head>
   <body>
     <header>
       <h1>GENERAL INSTRUCTIONS</h1>
-      <select>
-        Your default Language
-        <option>English</option>
-      </select> 
+      <select id="language">
+        <option value="en">English</option>
+        <option value="hi">हिन्दी</option>
+      </select>
     </header>
     <section>
       <h3>Please read the instructions carefully</h3>
       <h5>General Instructions:</h5>
       <ol type="1" start="1">
         <li>Total Duration of <span id="e-name"></span> is 180 min.</li>
-        <li>The clock will be set at your broswer's local storage. The countdown timer in the top left corner of screen will display the remaining time available for you to complete the examination. When the timer reaches zero, the examination will end by itself.</li>
+        <li>The clock is saved in your browser and keeps running even if you close the page. The countdown timer in the top left corner of screen will display the remaining time available for you to complete the examination. When the timer reaches zero, the examination will end by itself.</li>
         <li>The Questions Palette displayed on the right side of screen will show the status of each question using one of the following symbols:
           <ol>
             <li>You have not visited the question yet.</li>
             <li>You have not answered the question.</li>
             <li>You have answered the question.</li>
             <li>You have NOT answered the question, but have marked the question for review.</li>
-            <li>The question(s) "Answered and Marked for Review" will be considered for evalution.</li>
+            <li>The question(s) "Answered and Marked for Review" will be considered for evaluation.</li>
           </ol>
         </li>
-        <li>You can click on the ">" arrow which apperes to the right of exam name to collapse the question palette thereby maximizing the question window. To view the question palette again, you can click on "<" which appears on the right side of exam name.</li>
-        <li>You can click on  to navigate to the bottom and  to navigate to top of the question are, without scrolling.</li>
+        <li>You get +4 marks for a correct answer and -1 for a wrong answer. Unattempted questions get 0.</li>
+        <li>On small screens, you can click on the ">" arrow which appears to the right of exam name to collapse the question palette thereby maximizing the question window. To view the question palette again, you can click on "<" which appears on the right side of exam name.</li>
       </ol>
       <h5>Navigating to a Question</h5>
       <ol type="1" start="6">
@@ -47,7 +50,7 @@
       <ol type="1" start="7">
         <li>Procedure for answering a multiple choice type question:
           <ol type="a">
-            <li>To select you answer, click on the button of one of the options.</li>
+            <li>To select your answer, click on the button of one of the options.</li>
             <li>To deselect your chosen answer, click on the button of the chosen option again or click on the <strong>Clear Response </strong>button</li>
             <li>To change your chosen answer, click on the button of another option</li>
             <li>To save your answer, you MUST click on the Save & Next button.</li>
@@ -57,177 +60,98 @@
       </ol>
       <h5>Navigating through sections</h5>
       <ol type="1" start="9">
-        <li>Sections in this question paper are displayed on the top bar of the screen. Questions in a section can be viewed by click on the section name. The section you are currently viewing is highlighted.</li>
-        <li>After click the Save & Next button on the last question for a section, you will automatically be taken to the first question of the next section.</li>
-        <li>You can shuffle between sections and questions anything during the examination as per your convenience only during the time stipulated.</li>
-        <li>Candidate can view the corresponding section summery as part of the legend that appears in every section above the question palette.</li>
+        <li>Sections in this question paper are displayed on the top bar of the screen. Questions in a section can be viewed by clicking on the section name. The section you are currently viewing is highlighted.</li>
+        <li>After clicking the Save & Next button on the last question for a section, you will automatically be taken to the first question of the next section.</li>
+        <li>You can shuffle between sections and questions anytime during the examination as per your convenience only during the time stipulated.</li>
+        <li>Candidate can view the corresponding section summary as part of the legend that appears in every section above the question palette.</li>
       </ol>
     </section>
     <section>
+      <p id="paper-info" style="font-size: 13px; font-weight: 600;"></p>
       <label for="check">
         <input type="checkbox" id="check">
         I have read and understood the instructions. <span class="dim">All computer hardware allotted to me are in proper working condition. I declare that I am not in possession of / not wearing / not carrying any prohibited gadget like mobile phone, bluetooth devices etc. /any prohibited material with me into the Examination Hall. I agree that in case of not adhering to the instructions, I shall be liable to be debarred from this Test and/or to disciplinary action, which may include ban from future Tests / Examinations</span></label>
     </section>
     <section>
-      <button id="button" type="button">PROCEED</button>
+      <button id="button" class="btn" type="button" disabled>PROCEED</button>
+      <a href="index.html" style="display: block; text-align: center; font-size: 13px;">Back to tests</a>
     </section>
     <footer>
       <div>Copyright &copy; 2026 PYQtest. All rights reserved.</div>
     </footer>
     
     <style>
-      html, body {
-        margin: 0px;
-        /*font-family: Roboto, Arial, sans-serif;*/
-        font-family: sans-serif;
-      }
-      
-      * {
-        box-sizing: border-box;
-      }
-      
-      header {
-        width: 100%;
-        background: #f59031;
-        padding: 8px 10px;
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-        display: flex;
-        height: 4.2em;
-      }
-      
-      h1 {
-        margin: 0px;
-        padding: 0px;
-        color: #000000de;
-        font-size: 25px;
-      }
-      
-      section {
-        width: 100%;
-        border-bottom: 1px solid #00000020;
-        padding: 10px 15px;
-        margin: 0 auto;
-      }
-      
-      select {
-        background: white;
-      }
-      
-      h3 {
-        text-align: center;
-        color: #000000de;
-      }
-      
-      h5 {
-        text-decoration: underline 1.5px;
-        font-size: 15px;
-        margin: 20px 0 0;
-        color: #000000de;
-      }
-      
-      ol {
-        margin-top: 10px;
-      }
-      
-      li, label {
-        color: #000000bb;
-        font-size: 13px;
-      }
-      
-      button {
-        display: block;
-        margin: 10px auto 15px;
-        background: #008000cc;
-        width: 200px;
-        height: 30px;
-        border: none;
-        color: white;
-        font-weight: 600;
-        cursor: pointer;
-      }
-      
-      button:not-disabled button:hover {
-        background: #008000;
-        border: 1px solid black;
-        cursor: default;
-      }
-      
-      :disabled {
-        cursor: not-allowed;
-        opacity: 0.5;
-      }
-
-      footer {
-        width: 100%;
-        background: #012B55;
-        color: #ffffffde;
-        padding: 8px 10px;
-        flex-direction: row;
-        align-items: center;
-        justify-content: center;
-        display: flex;
-        font-size: 12px;
-        height: 3em;
-      }
-      
+      header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 18px; background: var(--accent); border-bottom: 1px solid var(--border); }
+      h1 { margin: 0; font: 600 21px var(--serif); }
+      select { padding: 6px 10px; border-radius: var(--r-sm); border: 1px solid var(--border); background: var(--bgcolor); color: var(--ptext); }
+      section { max-width: 820px; margin: 14px auto; padding: 16px 20px; background: var(--accent); border: 1px solid var(--border); border-radius: var(--r-lg); animation: rise 0.5s var(--ease); }
+      h3 { margin: 0; text-align: center; font-size: 16px; }
+      h5 { margin: 20px 0 0; font-size: 14px; color: var(--brand); }
+      li, label { font-size: 13.5px; line-height: 1.7; }
+      #button { display: block; margin: 8px auto 14px; min-width: 220px; }
+      #button:disabled { opacity: 0.5; cursor: not-allowed; }
+      footer { padding: 18px; text-align: center; font-size: 12px; color: var(--stext); }
+      @media (max-width: 860px) { section { margin: 12px; } }
     </style>
     <script>
-      const MONTH = ["", "Jan", "Feb", "March", "April", "May", "June", "July", "Aug", "Sep", "Oct", "Nov", "Dec"];
-      const EXAM_LIST = { "jm": "JEE Mains", "ja": "JEE Advanced", "n": "NEET" };
-      const EXAM = window.location.hash.substring(1) || "jm2026040802";
-      let name = ""
-      EXAM.match(/\D/g).forEach((e) => name += e);
-      for (let a in EXAM_LIST) { if (a == name) name = EXAM_LIST[a] };
-      let year = EXAM.slice(-10, -6);
-      let month = MONTH[Number(EXAM.slice(-6, -4))];
-      const EXAM_NAME = `${name} ${EXAM.slice(-4, -2)} ${month} ${year} Shift-${EXAM.slice(-2)}`;
+      if (LANG === "hi") {
+        document.querySelector("h1").textContent = "सामान्य निर्देश";
+        const box = document.querySelector("section");
+        box.innerHTML = `<h3>निर्देश ध्यान से पढ़ें</h3>
+          <ol>
+            <li><span id="e-name"></span> की कुल अवधि 180 मिनट है।</li>
+            <li>घड़ी आपके ब्राउज़र में सहेजी जाती है और पेज बंद करने पर भी चलती रहती है। समय समाप्त होने पर टेस्ट अपने आप जमा हो जाता है।</li>
+            <li>दाईं ओर की प्रश्न सूची हर प्रश्न की स्थिति दिखाती है: नहीं देखा, अनुत्तरित, उत्तरित, समीक्षा हेतु चिह्नित।</li>
+            <li>सही उत्तर पर +4 और गलत पर -1 अंक मिलते हैं। अनुत्तरित प्रश्न पर 0।</li>
+            <li>किसी प्रश्न पर जाने के लिए प्रश्न सूची में उसकी संख्या दबाएँ। इससे वर्तमान उत्तर सहेजा नहीं जाता।</li>
+            <li>उत्तर सहेजने के लिए "सहेजें और आगे" अवश्य दबाएँ।</li>
+            <li>चुना हुआ विकल्प हटाने के लिए उसे दोबारा दबाएँ या "उत्तर हटाएँ" दबाएँ।</li>
+            <li>विषय के भाग बदलने के लिए ऊपर भाग के नाम पर दबाएँ।</li>
+          </ol>`;
+        const label = document.querySelector('label[for="check"]');
+        label.replaceChildren(label.querySelector("input"), " मैंने निर्देश पढ़ और समझ लिए हैं।");
+        document.querySelector('a[href="index.html"]').textContent = "टेस्ट सूची पर वापस";
+      }
+      const languageNode = document.getElementById("language");
+      languageNode.value = LANG;
+      languageNode.addEventListener("change", () => {
+        localStorage.setItem("lang", languageNode.value);
+        window.location.reload();
+      });
+
+      const EXAM = window.location.hash.substring(1);
+      const info = parseExamId(EXAM);
+      const buttonNode = document.getElementById("button");
 
       async function loadData() {
-        const buttonNode = document.getElementById("button");
         buttonNode.innerText = "Downloading Questions ...";
-        buttonNode.disabled = true;
-        buttonNode.style.fontWeight = "400";
         try {
-          console.log(`Fetching data of ${EXAM_NAME}...`);
-          let time = Date.now();
-          const response = await fetch(`/json/${EXAM}.json`); //https://raw.githubusercontent.com/piyushforcode/test/main/json/${EXAM}.json
-          console.log(`Data Fetched Successfully.\nTime taken: ${Date.now() - time}ms`);
-          if (response.ok) {
-            buttonNode.innerText = "Getting Questions Ready...";
-            console.log(`Compressing data...`);
-            time = Date.now();
-            const text = await response.text();
-            const questions = JSON.parse(text);
-
-            sessionStorage.setItem('questions', LZString.compress(JSON.stringify(questions)));
-            console.log(`Data Compressed Successfully.\nTime taken: ${Date.now() - time}ms`);
-            buttonNode.style.fontWeight = "600";
-            buttonNode.innerText = "Proceed";
-            buttonNode.disabled = false;
-          } else {
-            sessionStorage.setItem("questions", "");
-            buttonNode.innerText = `Error ${response.value}`;
-          }
+          const questions = await getPaper(EXAM);
+          const keyed = questions.filter(hasKey).length;
+          const note = keyed === questions.length ? "" : LANG === "hi" ? ` केवल ${keyed} प्रश्नों की उत्तर कुंजी है और वही जाँचे जाएँगे।` : ` Only ${keyed} of them have an answer key and will be marked.`;
+          document.getElementById("paper-info").innerText = `${info.name}: ${questions.length} ${LANG === "hi" ? "प्रश्न।" : "questions."}${note}`;
+          buttonNode.innerText = t(getProgress(EXAM) ? "Resume" : "Start");
+          buttonNode.disabled = false;
         } catch (err) {
-          console.log(`Error in fetching ${EXAM}.json: \n` + err.message);
+          console.log(`Error in fetching ${EXAM}.json: ` + err.message);
           buttonNode.innerText = "Error in Fetching Data";
         }
       }
 
-      loadData();
-      document.getElementById("e-name").innerText = EXAM_NAME;
-      document.getElementById("button").addEventListener("click", () => {
-        const check = document.getElementById("check").checked;
-        if (check) {
+      if (info) {
+        document.getElementById("e-name").innerText = info.name;
+        loadData();
+      } else {
+        window.location.replace("index.html");
+      }
+
+      buttonNode.addEventListener("click", () => {
+        if (document.getElementById("check").checked) {
           window.location.replace(`test.html#${EXAM}`);
         } else {
-          window.alert("Please Accept Terms & Condition");
+          window.alert(LANG === "hi" ? "कृपया निर्देश स्वीकार करें" : "Please Accept Terms & Condition");
         }
       });
-
-
     </script>
   </body>
 </html>

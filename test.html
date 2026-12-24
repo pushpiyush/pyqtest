@@ -1,15 +1,19 @@
 <!DOCTYPE html>
-<html>
+<html data-theme="light">
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jee Mains 4 April</title>
+    <title>Test - PYQtest</title>
+    <script src="js/boot.js"></script>
+    <link rel="stylesheet" href="styles/theme.css">
     <link rel="stylesheet" href="styles/test_styles.css" type="text/css">
-    <script src="js/test_script.js" defer></script> 
+    <script src="js/i18n.js" defer></script>
+    <script src="js/store.js" defer></script>
+    <script src="js/common.js" defer></script>
+    <script src="js/test_script.js" defer></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <script src="https://cdn.jsdelivr.net/npm/lz-string/libs/lz-string.min.js"></script>
     <script>
       window.MathJax = {
       tex: {
@@ -20,10 +24,7 @@
         skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre']
       },
       startup: {
-        pageReady: () => {
-          console.log('MathJax is loaded and ready');
-          return MathJax.startup.defaultPageReady();
-        }
+        typeset: false
       }
     };
   </script>
@@ -34,7 +35,7 @@
   <body>
     
     <header>
-      <h3 id="test-name">JEE MAINS 2026 8th April 2nd Shift</h3>
+      <h3 id="test-name">Loading ...</h3>
       <div id="timer">3:00:00</div>
       <div id="menu">⟨</div>
     </header>
@@ -54,11 +55,11 @@
     
     <div id="content-div">
       <section id="q-num">
-      <h5>Question Number <span>1</span> </h5>
+      <h5><b data-i18n>Question</b> <span>1</span> </h5>
       <div id="q-timer">00:00</div>
       <div>
-        <div id="bookmark">B</div>
-        <div id="report">R</div>
+        <button type="button" id="bookmark" class="icon-btn"></button>
+        <button type="button" id="report" class="icon-btn"></button>
       </div>
     </section>
     
@@ -78,7 +79,7 @@
         <button type="button" id="b7">7</button>
         <button type="button" id="b8">8</button>
         <button type="button" id="b9">9</button>
-        <button type="button" id="bb"><-</button>
+        <button type="button" id="bb">&larr;</button>
         <button type="button" id="b4">4</button>
         <button type="button" id="b5">5</button>
         <button type="button" id="b6">6</button>
@@ -87,75 +88,56 @@
         <button type="button" id="b2">2</button>
         <button type="button" id="b3">3</button>
         <button type="button" id="b0">0</button>
+        <button type="button" id="bm">-</button>
+        <button type="button" id="bd">.</button>
       </div>
     </div>
     </div>
     
     <div id="res-button">
-      <button type="button" id="save">SAVE & NEXT</button>
-      <button type="button" id="save-review">SAVE & MARK FOR REVIEW</button>
-      <button type="button" id="clear-response">CLEAR RESPONSE</button>
-      <button type="button" id="review" >MARK FOR REVIEW & NEXT</button>
+      <button type="button" id="save" data-i18n>SAVE & NEXT</button>
+      <button type="button" id="save-review" data-i18n>SAVE & MARK FOR REVIEW</button>
+      <button type="button" id="clear-response" data-i18n>CLEAR RESPONSE</button>
+      <button type="button" id="review"  data-i18n>MARK FOR REVIEW & NEXT</button>
     </div>
     
     <div id="nav-button">
       <div>
-      <button type="button" id="back"><< BACK</button>
-      <button type="button" id="next">NEXT >></button>
+      <button type="button" id="back">&laquo; <span data-i18n>BACK</span></button>
+      <button type="button" id="next"><span data-i18n>NEXT</span> &raquo;</button>
       </div>
-      <button type="button" id="submit">SUBMIT</button>
+      <button type="button" id="submit" data-i18n>SUBMIT</button>
     </div>
     </section>
     
     <aside id="sec-div">
       <div id="sec1">
-        <div> <div id="nv" class="sec1-icon"></div><h5>Not Visited</h5></div>
-        <div> <div id="na" class="sec1-icon"></div><h5>Not Answered</h5></div>
-        <div> <div id="a" class="sec1-icon"></div><h5>Answered</h5></div>
-        <div> <div id="mfr" class="sec1-icon"></div><h5>Marked for Review</h5></div>
-        <div> <div id="amfr" class="sec1-icon"></div><h5>Answered & Marked for Review (will be considered for evaluation)</h5></div>
+        <div> <div id="nv" class="sec1-icon"></div><h5 data-i18n>Not Visited</h5></div>
+        <div> <div id="na" class="sec1-icon"></div><h5 data-i18n>Not Answered</h5></div>
+        <div> <div id="a" class="sec1-icon"></div><h5 data-i18n>Answered</h5></div>
+        <div> <div id="mfr" class="sec1-icon"></div><h5 data-i18n>Marked for Review</h5></div>
+        <div> <div id="amfr" class="sec1-icon"></div><h5 data-i18n>Answered & Marked for Review (will be considered for evaluation)</h5></div>
       </div>
       <div id="sec2"></div>
       
     </aside>
     </div>
     
-    <dialog id="myModal">
-  <h2>Choice</h2>
-  <p></p>
-  <button id="closeBtn">Close</button>
-</dialog>
+    <dialog id="myModal" class="sheet">
+      <h3 data-i18n>Report a problem</h3>
+      <p><span data-i18n>Found a wrong question or answer?</span> <a href="https://github.com/pushpiyush/test/issues" target="_blank" data-i18n>Report it on GitHub</a></p>
+      <div class="actions"><button type="button" class="btn" id="closeBtn" data-i18n>Close</button></div>
+    </dialog>
 
-<dialog id="submit-dialog" closedby="any">
-  <h2 style="background-color: orange; margin: 0;">Confirm Submission</h2>
-  <p>Are you sure you want to submit your answers? This action cannot be undone.</p>
-  <p style="padding-top: 0;">Test will auto submit when the timer reaches 0:00:00</p>
-  <div style="display: flex; justify-content: space-around; margin-top: 30px; background-color: #f0f0f0;">
-    <button id="cancelSubmit" onclick="document.querySelector('#submit-dialog').close()">No, Cancel</button>
-    <button id="confirmSubmit" onclick="submit(); document.querySelector('#submit-dialog').close()" style="background: green; color: white;">Yes, Submit</button>
-  </div>
-</dialog>
-
-
-
-
-
-
-<script>
-  const modal = document.querySelector('#myModal');
-  const openBtn = document.querySelector('#report');
-  const closeBtn = document.querySelector('#closeBtn');
-
-  openBtn.onclick = () => {
-    modal.showModal();
-    const data = choice.map(e => Object.values(e)).join("\n");
-    modal.querySelector("p").innerText = data;
-  }
-  closeBtn.onclick = () => modal.close();
-</script>
-<style>
-
-</style>
+    <dialog id="submit-dialog" class="sheet">
+      <h3 data-i18n>Confirm Submission</h3>
+      <p data-i18n>Are you sure you want to submit your answers? This action cannot be undone.</p>
+      <p><small data-i18n>Test will auto submit when the timer reaches 0:00:00</small></p>
+      <div class="actions">
+        <button type="button" class="btn ghost" id="cancelSubmit" onclick="document.querySelector('#submit-dialog').close()" data-i18n>No, Cancel</button>
+        <button type="button" class="btn" id="confirmSubmit" onclick="submit()" data-i18n>Yes, Submit</button>
+      </div>
+    </dialog>
   </body>
   
 </html>

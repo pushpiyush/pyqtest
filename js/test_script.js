@@ -26,6 +26,7 @@ let res = null;     //currently selected option of a mcq question
 let currentq = {};  //currently displayed question object
 let startTime;      //time from which the time of current question is not yet counted
 let endTime;        //time at which the test ends
+let duration;       //length of the test in seconds. 0 = no timer
 let finished = false;
 let intervalId1;    //test countdown
 let previousSubName = "";
@@ -50,15 +51,15 @@ function stopwatch() {
   const timerNode = document.getElementById("timer");
   const tick = () => {
     if (finished) return;
-    const timer = Math.max(0, Math.round((endTime - Date.now()) / 1000));
+    const timer = duration ? Math.max(0, Math.round((endTime - Date.now()) / 1000)) : choice.reduce((sum, e) => sum + e.time, 0) + Math.round((Date.now() - startTime) / 1000);
     timerNode.innerText = formatTime(timer);
-    timerNode.classList.toggle("low", timer < 600);
+    timerNode.classList.toggle("low", duration > 0 && timer < 600);
 
     const q = getEntry(currentq.id);
     const spent = q.time + Math.round((Math.min(Date.now(), endTime) - startTime) / 1000);
     document.getElementById("q-timer").innerText = formatTime(Math.max(0, spent)).slice(3);
 
-    if (timer <= 0) return submit();
+    if (duration && timer <= 0) return submit();
     if (timer % 5 === 0) {
       updateTime();
       saveProgress();
@@ -188,13 +189,16 @@ function submit() {
   choice.forEach(e => { responses[e.id] = [e.response, e.time]; });
   const uid = Date.now();
   const attempts = getAttempts();
-  attempts.push({ uid, exam: EXAM, duration: TEST_DURATION - Math.max(0, Math.round((endTime - uid) / 1000)), responses, review, ...evaluate(questions, responses) });
+  const taken = duration ? duration - Math.max(0, Math.round((endTime - uid) / 1000)) : choice.reduce((sum, e) => sum + e.time, 0);
+  const attempt = { uid, exam: EXAM, duration: taken, responses, review, logged: true, ...evaluate(questions, responses) };
+  attempts.push(attempt);
 
   if (!writeStore("attempts", attempts)) {
     finished = false;
     window.alert("Could not save the result. Please free some browser storage and submit again.");
     return;
   }
+  logAttempt(attempt, questions);
   clearProgress(EXAM);
   window.location.replace(`result.html#${uid}`);
 }
@@ -355,8 +359,9 @@ async function startTest() {
   }
 
   const old = getProgress(EXAM);
+  duration = testSeconds(EXAM);
   if (old) ({ endTime, choice, review } = old);
-  else endTime = Date.now() + TEST_DURATION * 1000;
+  else endTime = Date.now() + (duration || 1e8) * 1000;
 
   currentq = questions.find(e => e.id === old?.current) || questions[0];
   startTime = Math.min(Date.now(), endTime);

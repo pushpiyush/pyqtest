@@ -6,6 +6,7 @@
     <title>TEST PREVIEW</title>
     <link href="https://fonts.googleapis.com/css?family=Roboto:300italic,400italic,500italic,700italic" rel="stylesheet">
     <script src="js/boot.js"></script>
+  <link rel="manifest" href="manifest.webmanifest">
     <link rel="stylesheet" href="styles/theme.css">
     <script src="js/i18n.js"></script>
     <script src="js/store.js"></script>
@@ -22,7 +23,7 @@
       <h3>Please read the instructions carefully</h3>
       <h5>General Instructions:</h5>
       <ol type="1" start="1">
-        <li>Total Duration of <span id="e-name"></span> is 180 min.</li>
+        <li>Total Duration of <span id="e-name"></span> is <span id="e-time">180 min</span>.</li>
         <li>The clock is saved in your browser and keeps running even if you close the page. The countdown timer in the top left corner of screen will display the remaining time available for you to complete the examination. When the timer reaches zero, the examination will end by itself.</li>
         <li>The Questions Palette displayed on the right side of screen will show the status of each question using one of the following symbols:
           <ol>
@@ -99,7 +100,7 @@
         const box = document.querySelector("section");
         box.innerHTML = `<h3>निर्देश ध्यान से पढ़ें</h3>
           <ol>
-            <li><span id="e-name"></span> की कुल अवधि 180 मिनट है।</li>
+            <li><span id="e-name"></span> की कुल अवधि <span id="e-time">180 min</span> है।</li>
             <li>घड़ी आपके ब्राउज़र में सहेजी जाती है और पेज बंद करने पर भी चलती रहती है। समय समाप्त होने पर टेस्ट अपने आप जमा हो जाता है।</li>
             <li>दाईं ओर की प्रश्न सूची हर प्रश्न की स्थिति दिखाती है: नहीं देखा, अनुत्तरित, उत्तरित, समीक्षा हेतु चिह्नित।</li>
             <li>सही उत्तर पर +4 और गलत पर -1 अंक मिलते हैं। अनुत्तरित प्रश्न पर 0।</li>
@@ -140,6 +141,7 @@
 
       if (info) {
         document.getElementById("e-name").innerText = info.name;
+        document.getElementById("e-time").innerText = testSeconds(EXAM) ? `${testSeconds(EXAM) / 60} min` : LANG === "hi" ? "असीमित" : "unlimited (no timer)";
         loadData();
       } else {
         window.location.replace("index.html");

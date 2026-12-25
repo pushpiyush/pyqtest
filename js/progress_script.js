@@ -90,8 +90,8 @@ async function cleanAttempt(a) {
     responses[q.id] = [valid ? Number(response) : null, Math.max(0, Math.round(Number(time)) || 0)];
   });
   return {
-    uid: a.uid, exam: a.exam, duration: Math.max(0, Math.min(TEST_DURATION, Math.round(Number(a.duration)) || 0)),
-    responses, review: Array.isArray(a.review) ? a.review.filter(Number.isInteger) : [], ...evaluate(questions, responses)
+    uid: a.uid, exam: a.exam, duration: Math.max(0, Math.min(86400, Math.round(Number(a.duration)) || 0)),
+    responses, logged: a.logged === true, review: Array.isArray(a.review) ? a.review.filter(Number.isInteger) : [], ...evaluate(questions, responses)
   };
 }
 
@@ -103,9 +103,36 @@ function importBookmarks(data) {
   });
 }
 
+// custom tests, mistakes and streak. Only numbers and known values are taken.
+function importExtras(data) {
+  const num = (v) => Math.max(0, Math.round(Number(v)) || 0);
+  const customs = getCustoms();
+  Object.entries(data.customs || {}).forEach(([id, c]) => {
+    const refs = (c?.refs || []).filter(r => Array.isArray(r) && /^[a-z]+\d{10}$/.test(r[0]) && Number.isInteger(r[1]));
+    if (/^custom-\d+$/.test(id) && refs.length) customs[id] ??= { refs, minutes: num(c.minutes) };
+  });
+  writeStore("customs", customs);
+
+  const mistakes = getMistakes();
+  Object.values(data.mistakes || {}).forEach(m => {
+    if (!parseExamId(m?.exam) || !Number.isInteger(m.qid)) return;
+    const subject = ["physics", "chemistry", "mathematics"].includes(m.subject) ? m.subject : "";
+    mistakes[`${m.exam}:${m.qid}`] ??= { exam: m.exam, qid: m.qid, subject, wrong: num(m.wrong) || 1, right: num(m.right), at: num(m.at) };
+  });
+  writeStore("mistakes", mistakes);
+
+  const activity = getActivity();
+  Object.entries(data.activity || {}).forEach(([day, d]) => {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(day)) activity[day] ??= { q: num(d.q), sec: num(d.sec), tests: num(d.tests), xp: num(d.xp), met: d.met === true };
+  });
+  writeStore("activity", activity);
+  if (GOAL_TYPES[data.goal?.type] && num(data.goal.target)) writeStore("goal", { type: data.goal.type, target: num(data.goal.target) });
+  if ([0, 1, 2].includes(data.settings?.mistakeRule)) writeStore("settings", { mistakeRule: data.settings.mistakeRule });
+}
+
 document.getElementById("export").addEventListener("click", () => {
   const link = document.createElement("a");
-  link.href = URL.createObjectURL(new Blob([JSON.stringify({ attempts: getAttempts(), bookmarks: getBookmarks() })], { type: "application/json" }));
+  link.href = URL.createObjectURL(new Blob([JSON.stringify({ attempts: getAttempts(), bookmarks: getBookmarks(), customs: getCustoms(), mistakes: getMistakes(), activity: getActivity(), goal: getGoal(), settings: getSettings() })], { type: "application/json" }));
   link.download = "pyqtest-backup.json";
   link.click();
   URL.revokeObjectURL(link.href);
@@ -116,6 +143,7 @@ document.getElementById("import").addEventListener("click", () => importFileNode
 importFileNode.addEventListener("change", async () => {
   try {
     const data = JSON.parse(await importFileNode.files[0].text());
+    importExtras(data);
     const attempts = getAttempts();
     for (const item of Array.isArray(data) ? data : data.attempts) {
       const a = await cleanAttempt(item);

@@ -4,13 +4,13 @@ const actionsNode = document.getElementById("page-actions");
 const viewNode = document.getElementById("result-view");
 
 const COLORS = ["#3b82f6", "#f59e0b", "#14b8a6", "#8b5cf6"];
-const STATUS = { correct: ["Correct", "var(--good)"], incorrect: ["Incorrect", "var(--bad)"], unattempted: ["Not attempted", "var(--idle)"], nokey: ["No answer key", "#d9a400"] };
-const FILTERS = { all: "All", correct: "Correct", incorrect: "Incorrect", unattempted: "Not attempted", nokey: "No answer key", review: "Marked for review", bookmarked: "Bookmarked" };
+const STATUS = { correct: ["Correct", "var(--good)"], incorrect: ["Incorrect", "var(--bad)"], unattempted: ["Not attempted", "var(--idle)"], nokey: ["Not scored", "var(--border)"] };
+const FILTERS = { all: "All", correct: "Correct", incorrect: "Incorrect", unattempted: "Not attempted", review: "Marked for review", bookmarked: "Bookmarked" };
 
 let current = null;   // attempt which is being shown
 let paper = [];       // questions of that attempt
 
-const stat = (value, label, color, suffix = "") => `<div class="stat" style="--c: ${color}"><b><i data-count="${value}" style="font-style: normal">0</i>${suffix}</b><span>${t(label)}</span></div>`;
+const stat = (value, label, color, suffix = "") => `<div class="stat" style="--c: ${color}"><b><i data-count="${value}">0</i>${suffix}</b><span>${t(label)}</span></div>`;
 
 function scoreRing(a) {
   return `<div class="ring">
@@ -82,15 +82,64 @@ function showReview(filter) {
   document.getElementById("review-filters").innerHTML = Object.entries(FILTERS).map(([key, label]) =>
     `<button type="button" class="chip ${key === filter ? "active" : ""}" onclick="showReview('${key}')">${t(label)}</button>`).join("");
   const listNode = document.getElementById("review-list");
-  listNode.replaceChildren(...list.map(reviewCard));
+  // one section for each subject. Cards are made when the section is opened.
+  const subjects = [...new Set(list.map(q => q.subject))];
+  listNode.replaceChildren(...subjects.map((subject, i) => {
+    const questions = list.filter(q => q.subject === subject);
+    const group = document.createElement("details");
+    group.className = "subject-group";
+    group.innerHTML = `<summary><span>${t(subject)}</span><span>${questions.length}</span></summary><div></div>`;
+    const fill = () => { if (!group.lastElementChild.childElementCount) group.lastElementChild.replaceChildren(...questions.map(reviewCard)); };
+    group.addEventListener("toggle", () => { if (group.open) fill(); });
+    if (i === 0) {
+      group.open = true;
+      fill();
+    }
+    return group;
+  }));
   if (!list.length) listNode.innerHTML = `<small>${t("No questions here.")}</small>`;
 }
 
-async function showAttempt(a) {
-  current = a;
-  titleNode.textContent = testName(a.exam);
-  subNode.textContent = dateText(a.uid);
-  actionsNode.innerHTML = `<a class="btn ghost" href="result.html">${t("All results")}</a> <a class="btn" href="test_preview.html#${a.exam}">${t("Retest")}</a>`;
+function timeTable(a) {
+  const keys = ["correct", "incorrect", "unattempted"];
+  const row = (name, c) => `<tr><td>${t(name)}</td>${keys.map(k => `<td>${formatTime(c.statusTime[k]).slice(c.time < 3600 ? 3 : 0)}</td>`).join("")}<td>${formatTime(c.time).slice(c.time < 3600 ? 3 : 0)}</td></tr>`;
+  return `<div class="table-wrap"><table class="times">
+      <tr><th>${t("Subject")}</th>${keys.map(k => `<th style="color: ${STATUS[k][1]}">${t(STATUS[k][0])}</th>`).join("")}<th>${t("All")}</th></tr>
+      ${Object.entries(a.subjects).map(([name, s]) => row(name, s)).join("")}${row("Overall", a)}
+    </table></div>`;
+}
+
+// attempts of the same paper
+function showAttempts() {
+  const list = getAttempts().filter(a => a.exam === current.exam);
+  const dialog = document.createElement("dialog");
+  dialog.className = "sheet";
+  dialog.innerHTML = `<h3>${t("Attempts")}</h3><div class="stack">${list.map((a, i) => `<a class="home-row row-link ${a.uid === current.uid ? "picked" : ""}" href="#${a.uid}">
+      <div>${t("Attempt")} ${i + 1}<small>${dateText(a.uid)}</small></div><b>${a.marks}/${a.max}</b></a>`).reverse().join("")}</div>
+    <div class="actions"><button type="button" class="btn ghost">${t("Close")}</button></div>`;
+  document.body.append(dialog);
+  dialog.addEventListener("click", (e) => { if (e.target.closest("a, button")) dialog.close(); });
+  dialog.addEventListener("close", () => dialog.remove());
+  dialog.showModal();
+}
+
+async function showAttempt(saved) {
+  current = saved;
+  titleNode.textContent = testName(saved.exam);
+  subNode.textContent = dateText(saved.uid);
+  const count = getAttempts().filter(a => a.exam === saved.exam).length;
+  actionsNode.innerHTML = `${count > 1 ? `<button type="button" class="btn ghost" onclick="showAttempts()">${t("Attempts")} (${count})</button>` : ""}<a class="btn" href="test_preview.html#${saved.exam}">${t("Retest")}</a>`;
+  viewNode.innerHTML = `<div class="card">${t("Loading ...")}</div>`;
+  try {
+    paper = await loadPaper(saved.exam);
+  } catch (err) {
+    console.log(err.message);
+    viewNode.innerHTML = `<div class="card">${t("Could not load. Please refresh.")}</div>`;
+    return;
+  }
+  if (current !== saved) return;
+  // calculated again from the paper, so corrected keys and subjects are used
+  const a = current = { ...saved, ...evaluate(paper, saved.responses) };
   viewNode.innerHTML = `
     <div class="card hero reveal">
       ${scoreRing(a)}
@@ -101,27 +150,18 @@ async function showAttempt(a) {
         ${stat(accuracy(a), "Accuracy", "var(--brand)", "%")}
       </div>
     </div>
-    <p><small>${t("Time taken")}: ${formatTime(a.duration)}${a.nokey ? ` · ${t("No answer key")}: ${a.nokey}` : ""}</small></p>
+    <p class="time-taken" title="${t("Time taken")}">${ICONS.clock}<span>${formatTime(a.duration)}</span></p>
     <h3 class="section-title">${t("Subjects")}</h3>
     <div class="card stack reveal">${subjectBars(a)}
-      <div class="legend">${Object.values(STATUS).map(([label, color]) => `<span style="--c: ${color}">${t(label)}</span>`).join("")}</div>
+      <div class="legend">${["correct", "incorrect", "unattempted"].map(k => `<span style="--c: ${STATUS[k][1]}">${t(STATUS[k][0])}</span>`).join("")}</div>
     </div>
     <h3 class="section-title">${t("Time spent")}</h3>
-    <div class="card reveal">${timeDonut(a)}</div>
+    <div class="card stack reveal">${timeDonut(a)}${timeTable(a)}</div>
     <h3 class="section-title">${t("Question review")}</h3>
     <div id="review-filters" class="filters"></div>
-    <div id="review-list" class="stack"><small>${t("Loading ...")}</small></div>`;
+    <div id="review-list" class="stack"></div>`;
   reveal(viewNode);
-
-  try {
-    const questions = await loadPaper(a.exam);
-    if (current !== a) return;
-    paper = questions;
-    showReview("all");
-  } catch (err) {
-    console.log(err.message);
-    document.getElementById("review-list").innerHTML = `<small>${t("Could not load. Please refresh.")}</small>`;
-  }
+  showReview("all");
 }
 
 // list of every test which was given
@@ -130,14 +170,9 @@ function showList(attempts) {
   titleNode.textContent = t("Results");
   subNode.textContent = "";
   actionsNode.innerHTML = "";
-  viewNode.innerHTML = attempts.length ? `<div class="stack">${[...attempts].reverse().map(a => `<div class="card list-row reveal">
-      <div><b>${testName(a.exam)}</b><br><small>${dateText(a.uid)}</small></div>
-      <b class="score">${a.marks} / ${a.max}</b>
-      <div>
-        <a class="btn ghost" href="#${a.uid}">${t("View")}</a>
-        <a class="btn" href="test_preview.html#${a.exam}">${t("Retest")}</a>
-        <button type="button" class="btn ghost" onclick="deleteAttempt(${a.uid})">${t("Delete")}</button>
-      </div>
+  viewNode.innerHTML = attempts.length ? `<div class="stack">${[...attempts].reverse().map(a => `<div class="card list-row clickable reveal">
+      <a class="row-link" href="#${a.uid}"><div><b>${testName(a.exam)}</b><br><small>${dateText(a.uid)}</small></div><b class="score">${a.marks} / ${a.max}</b></a>
+      <button type="button" class="icon-btn" title="${t("Delete")}" onclick="deleteAttempt(${a.uid})">${ICONS.trash}</button>
     </div>`).join("")}</div>`
     : `<div class="card"><p>${t("No results yet.")}</p><a class="btn" href="index.html">${t("Take a test")}</a></div>`;
   reveal(viewNode);

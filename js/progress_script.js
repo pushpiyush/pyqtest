@@ -47,17 +47,11 @@ function render() {
   const subjects = [...new Set(attempts.flatMap(a => Object.keys(a.subjects)))];
   const scores = attempts.map(a => percent(sumSubject([a], subjectFilter)));
   const all = sumSubject(attempts, subjectFilter);
-  const stat = (value, label, suffix = "") => `<div class="stat"><b><i data-count="${value}" style="font-style: normal">0</i>${suffix}</b><span>${t(label)}</span></div>`;
   const days = groupBy(attempts, a => new Date(a.uid).toLocaleDateString(LANG === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short", year: "numeric" })).reverse();
 
   progressNode.innerHTML = `
     <div class="filters">${["all", ...subjects].map(s => `<button type="button" class="chip ${s === subjectFilter ? "active" : ""}" data-subject="${esc(s)}">${t(s === "all" ? "All" : s)}</button>`).join("")}</div>
-    <div class="stats reveal">
-      ${stat(attempts.length, "Tests given")}
-      ${stat(average(scores, v => v), "Average score", "%")}
-      ${stat(Math.max(...scores), "Best score", "%")}
-      ${stat(accuracy(all), "Accuracy", "%")}
-    </div>
+    ${statPanel([["results", attempts.length, "Tests given", "var(--brand)"], ["progress", average(scores, v => v), "Average score", "#3b82f6", "%"], ["star", Math.max(...scores), "Best score", "#f59e0b", "%"], ["target", accuracy(all), "Accuracy", "var(--good)", "%"]])}
     <p><small>${t("Total time")}: ${formatTime(all.time)}</small></p>
     <h3 class="section-title">${t("Score trend")}</h3>
     <div class="card reveal">${trend(attempts)}</div>

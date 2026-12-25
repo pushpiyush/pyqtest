@@ -1,5 +1,5 @@
 // Makes the site work without internet.
-const SHELL = "pyq-shell-v1";
+const SHELL = "pyq-shell-v3";
 const PAGES = ["", "index", "practice", "custom", "mistakes", "goals", "result", "progress", "bookmarks", "about", "test", "test_preview"].map(p => p ? `${p}.html` : "./");
 const FILES = [
   ...PAGES,
@@ -33,7 +33,7 @@ self.addEventListener("fetch", (e) => {
     // newest from internet, saved copy when offline
     e.respondWith((async () => {
       try {
-        const response = await fetch(e.request);
+        const response = await fetch(e.request, { cache: "no-cache" });
         if (response.ok) {
           const name = /\/json\/[a-z]+\d+\.json$/.test(url.pathname) ? "pyq-data" : SHELL;
           const copy = response.clone();

@@ -1,7 +1,7 @@
 // Translations. The English text is the key. Questions of the papers are not translated.
 const LANG = document.documentElement.lang;
 const HI = {
-  "Designed and built by": "इसे बनाया है",
+  "Search on Google": "Google पर खोजें", "Designed and built by": "इसे बनाया है",
   "so that previous year practice stays free for everyone.": "ताकि पिछले वर्षों के प्रश्नों का अभ्यास सबके लिए मुफ़्त रहे।",
   'Keyboard shortcuts': 'कीबोर्ड शॉर्टकट',
   'Previous / next question': 'पिछला / अगला प्रश्न',
@@ -39,7 +39,7 @@ const HI = {
   'Overall': 'कुल',
   'Edit goal': 'लक्ष्य बदलें',
   'Count': 'गिनें',
-  'Leave the test? Your saved answers are kept and the timer keeps running.': 'टेस्ट छोड़ें? सहेजे उत्तर रहेंगे और टाइमर चलता रहेगा।',
+  'Leave the test? Your saved answers are kept and the timer is paused.': 'टेस्ट छोड़ें? सहेजे उत्तर रहेंगे और टाइमर रुक जाएगा।',
   'Practice': 'अभ्यास',
   'Custom test': 'अपना टेस्ट',
   'Mistake book': 'गलतियों की पुस्तिका',

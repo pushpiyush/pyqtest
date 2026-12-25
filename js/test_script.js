@@ -28,13 +28,29 @@ let startTime;      //time from which the time of current question is not yet co
 let endTime;        //time at which the test ends
 let duration;       //length of the test in seconds. 0 = no timer
 let finished = false;
+let pausedAt = 0;       //set while the user is away from the test, the timer is stopped
 let intervalId1;    //test countdown
 let previousSubName = "";
 
 // saves the running test, so that it can be resumed after refresh
 function saveProgress() {
   if (finished || !questions.length) return;
-  writeStore(`progress:${EXAM}`, { endTime, choice, review, current: currentq.id });
+  const left = endTime - (pausedAt || Date.now()); // only the remaining time is saved, so the timer pauses
+  writeStore(`progress:${EXAM}`, { left, choice, review, current: currentq.id });
+}
+
+function pauseTest() {
+  if (finished || !questions.length || pausedAt) return;
+  updateTime();
+  pausedAt = Date.now();
+  saveProgress();
+}
+
+function resumeTest() {
+  if (!pausedAt) return;
+  endTime += Date.now() - pausedAt;
+  startTime = Date.now();
+  pausedAt = 0;
 }
 
 function getEntry(id) {
@@ -50,7 +66,7 @@ function getEntry(id) {
 function stopwatch() {
   const timerNode = document.getElementById("timer");
   const tick = () => {
-    if (finished) return;
+    if (finished || pausedAt) return;
     const timer = duration ? Math.max(0, Math.round((endTime - Date.now()) / 1000)) : choice.reduce((sum, e) => sum + e.time, 0) + Math.round((Date.now() - startTime) / 1000);
     timerNode.innerText = formatTime(timer);
     timerNode.classList.toggle("low", duration > 0 && timer < 600);
@@ -339,11 +355,9 @@ nextNode.addEventListener("click", () => goTo(currentq.id + 1));
 reportNode.addEventListener("click", () => document.getElementById("myModal").showModal());
 document.getElementById("closeBtn").addEventListener("click", () => document.getElementById("myModal").close());
 menuNode.addEventListener("click", function () { MENU.toggle(); });
-window.addEventListener("pagehide", () => {
-  if (finished || !questions.length) return;
-  updateTime();
-  saveProgress();
-});
+document.addEventListener("visibilitychange", () => document.hidden ? pauseTest() : resumeTest());
+window.addEventListener("pagehide", pauseTest);
+window.addEventListener("pageshow", resumeTest);
 
 async function startTest() {
   const info = parseExamId(EXAM);
@@ -360,11 +374,17 @@ async function startTest() {
 
   const old = getProgress(EXAM);
   duration = testSeconds(EXAM);
-  if (old) ({ endTime, choice, review } = old);
-  else endTime = Date.now() + (duration || 1e8) * 1000;
+  let left = (duration || 1e8) * 1000;
+  if (old) {
+    ({ choice = [], review = [] } = old);
+    // progress saved by an older version has no remaining time: count it from the time spent on questions
+    left = old.left ?? left - choice.reduce((sum, e) => sum + e.time, 0) * 1000;
+  }
+  endTime = Date.now() + Math.max(0, left);
 
   currentq = questions.find(e => e.id === old?.current) || questions[0];
   startTime = Math.min(Date.now(), endTime);
+  if (document.hidden) pausedAt = Date.now();
   getSubjectInitial();
   kbdfn();
   paintBookmark = bindBookmark(bookmarkNode, EXAM, () => currentq);
@@ -392,7 +412,7 @@ document.addEventListener("keydown", (e) => {
   else if (letter === "s") submitNode.click();
   else if (e.key === "Escape") {
     if (MENU.isOpen) MENU.close();
-    else if (window.confirm(t("Leave the test? Your saved answers are kept and the timer keeps running."))) window.location.href = "index.html";
+    else if (window.confirm(t("Leave the test? Your saved answers are kept and the timer is paused."))) window.location.href = "index.html";
   } else return;
   e.preventDefault();
 });

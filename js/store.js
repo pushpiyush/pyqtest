@@ -89,14 +89,13 @@ function questionStatus(q, response) {
 }
 
 function emptyCount() {
-  return { total: 0, correct: 0, incorrect: 0, unattempted: 0, nokey: 0, marks: 0, max: 0, time: 0 };
+  return { total: 0, correct: 0, incorrect: 0, unattempted: 0, nokey: 0, marks: 0, max: 0, time: 0, statusTime: { correct: 0, incorrect: 0, unattempted: 0, nokey: 0 } };
 }
 
 // responses = { questionId: [response, timeSpent] }
 function evaluate(questions, responses) {
   const total = emptyCount();
   const subjects = {};
-  const time = { correct: 0, incorrect: 0, unattempted: 0, nokey: 0 };
   questions.forEach(q => {
     const [response, spent] = responses[q.id] || [null, 0];
     const status = questionStatus(q, response);
@@ -105,12 +104,12 @@ function evaluate(questions, responses) {
       c.total += 1;
       c[status] += 1;
       c.time += spent;
+      c.statusTime[status] += spent;
       if (status !== "nokey") c.max += MARKS.correct;
       c.marks += MARKS[status] || 0;
     });
-    time[status] += spent;
   });
-  return { ...total, subjects, statusTime: time };
+  return { ...total, subjects };
 }
 
 function formatTime(s) {

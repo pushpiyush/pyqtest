@@ -16,10 +16,37 @@ let filterModalOpen = false;
 
 function examCard(name, image) {
   const name2 = name.replace("_", " ").toUpperCase();
+  const count = Object.values(available[name]).flat().length;
   return `<div class="exam-card" title="${name}" tabindex="0" onclick="examCardClick(this)" onkeydown="if (event.key === 'Enter') examCardClick(this)">
     <img src="${image}" alt="">
-    <h4>${name2}</h4>
+    <h4>${name2}<small>${count} ${t("Tests")}</small></h4>
+    ${ICONS.chevron}
   </div>`;
+}
+
+const homeRow = (href, icon, title, sub, end = ICONS.chevron) => `<a class="home-row row-link" href="${href}">${ICONS[icon]}<div>${title}<small>${sub}</small></div>${end}</a>`;
+const homeBlock = (title, rows, link = "") => rows ? `<h3 class="section-title"><span>${t(title)}</span>${link}</h3><div class="home-list">${rows}</div>` : "";
+
+// running tests, recent results and things to revise, on the exam list
+function showHome(show) {
+  const continueNode = document.getElementById("continue");
+  const moreNode = document.getElementById("home-more");
+  continueNode.classList.toggle("hide", !show);
+  moreNode.classList.toggle("hide", !show);
+  if (!show) return;
+
+  const running = Object.keys(localStorage).filter(k => k.startsWith("progress:")).map(k => k.slice(9)).filter(id => parseExamId(id));
+  continueNode.innerHTML = homeBlock("Continue where you left off", running.map(id => homeRow(`test.html#${id}`, "clock", testName(id), t("Resume"))).join(""));
+
+  const attempts = getAttempts();
+  const recent = attempts.slice(-3).reverse().map(a => homeRow(`result.html#${a.uid}`, "results", testName(a.exam), dateText(a.uid), `<b>${a.marks}/${a.max}</b>`)).join("");
+  const mistakes = Object.keys(getMistakes()).length;
+  const bookmarks = Object.keys(getBookmarks()).length;
+  const revise = homeRow("mistakes.html", "mistakes", t("Mistake book"), `${mistakes} ${t("to revise")}`) + homeRow("bookmarks.html", "bookmark", t("Bookmarks"), `${bookmarks} ${t("saved")}`);
+  const steps = [["practice", "Practise without a timer", "See the answer and solution at once"], ["clock", "Take a full mock test", "180 minutes, +4 and -1 marking"], ["progress", "Track your progress", "By date, paper and subject"]];
+  moreNode.innerHTML = attempts.length
+    ? homeBlock("Recent results", recent, `<a href="result.html">${t("All results")}</a>`) + homeBlock("Revise", revise)
+    : homeBlock("How it works", steps.map(([icon, title, sub], i) => homeRow(["practice.html", "index.html#jee_mains", "progress.html"][i], icon, t(title), t(sub))).join(""));
 }
 
 // a test which was already given opens its latest result
@@ -86,6 +113,7 @@ function navExamNameClick() {
 
 function openExamDetail(name) {
   currentExam = name;
+  showHome(false);
   testDate = available[name];
   examNode.classList.add("hide");
   examCountNode.classList.remove("hide");
@@ -113,6 +141,7 @@ function showExamList() {
   testSectionNode.classList.add("hide");
   changeExamName("");
   createExamCards(EXAMS);
+  showHome(true);
 }
 
 // index.html#jee_mains opens the exam, index.html shows the exam list

@@ -21,7 +21,16 @@ const ICONS = {
   custom: svg('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'),
   flame: svg('<path d="M12 3c1 4 6 6 6 11a6 6 0 01-12 0c0-3 2-4 3-7 1.5 1 2 2 2 3 1-2 1-4 1-7z"/>'),
   offline: svg('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'),
-  gear: svg('<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M18.400 5.600l-2.100 2.100M7.700 16.300l-2.100 2.100"/>')
+  gear: svg('<circle cx="12" cy="12" r="3"/><path d="M10.3 3h3.4l.5 2.4 1.7 1 2.3-.8 1.700 3-1.800 1.600v2l1.800 1.600-1.700 3-2.300-.8-1.700 1-.5 2.400h-3.400l-.5-2.400-1.700-1-2.300.8-1.700-3 1.800-1.600v-2L4.100 8.600l1.700-3 2.300.8 1.700-1z"/>'),
+  pencil: svg('<path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/>'),
+  trash: svg('<path d="M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>'),
+  clock: svg('<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>'),
+  check: svg('<path d="M5 12l5 5 9-10"/>'),
+  cross: svg('<path d="M7 7l10 10M17 7L7 17"/>'),
+  minus: svg('<path d="M6 12h12"/>'),
+  target: svg('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6"/>'),
+  snow: svg('<path d="M12 3v18M4.200 7.500l15.600 9M4.200 16.500l15.600-9"/>'),
+  star: svg('<path d="M12 4l2.400 5 5.400.7-4 3.700 1 5.400-4.800-2.600-4.800 2.600 1-5.400-4-3.700 5.400-.7z"/>')
 };
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -145,7 +154,7 @@ function questionHTML(q, response = null, showAnswer = false) {
     const solution = q.solution && /<(p|img|mjx-container)/.test(q.solution) ? `<h4>${t("Solution")}</h4>${q.solution}` : "";
     key = `<div class="answer-box"><p>${t("Correct answer")}: <b>${value}</b></p>${solution}</div>`;
   }
-  return `<div class="q-body">${q.question}${answers}${key}</div>`;
+  return `<div class="q-body"><div class="q-text">${q.question}</div>${answers}${key}</div>`;
 }
 
 // shown once when the daily goal is reached
@@ -163,3 +172,48 @@ function celebrate() {
 window.addEventListener("load", celebrate);
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(err => console.log(err.message));
+
+// numbers in one panel, with an icon for each
+const statPanel = (items) => `<div class="panel-stats reveal">${items.map(([icon, value, label, color, suffix = ""]) => `<div style="--c: ${color}">
+    <span class="stat-icon">${ICONS[icon]}</span>
+    <b><i data-count="${value}">0</i>${suffix}</b><small>${t(label)}</small></div>`).join("")}</div>`;
+
+// ---------- keyboard ----------
+const typing = (e) => e.target.closest?.("input, textarea, select") || e.ctrlKey || e.metaKey || e.altKey;
+const SHORTCUTS = [["← →", "Previous / next question"], ["↑ ↓", "Move between options or cards"], ["1-4 / A-D", "Choose an option"], ["Enter", "Open, check or save"], ["M", "Mark for review"], ["C", "Clear response"], ["B", "Bookmark"], ["S", "Submit test"], ["Esc", "Close or go back"], ["?", "Show shortcuts"]];
+
+function showShortcuts() {
+  if (document.querySelector("dialog[open]")) return;
+  const dialog = document.createElement("dialog");
+  dialog.className = "sheet";
+  dialog.innerHTML = `<h3>${t("Keyboard shortcuts")}</h3>
+    ${SHORTCUTS.map(([key, text]) => `<p class="shortcut"><kbd>${key}</kbd><span>${t(text)}</span></p>`).join("")}
+    <div class="actions"><button type="button" class="btn">${t("Close")}</button></div>`;
+  document.body.append(dialog);
+  dialog.querySelector("button").addEventListener("click", () => dialog.close());
+  dialog.addEventListener("close", () => dialog.remove());
+  dialog.showModal();
+}
+
+// arrows move between the cards and menu rows
+document.addEventListener("keydown", (e) => {
+  if (e.defaultPrevented || typing(e) || document.querySelector("dialog[open]")) return;
+  if (e.key === "?") return showShortcuts();
+  if (document.body.dataset.page === "test") return;
+  const menu = document.querySelector("#menu-modal.open");
+  if (e.key === "Escape" && !menu) {
+    const page = location.pathname.split("/").pop() || "index.html";
+    if (page === "index.html") { if (location.hash) location.hash = ""; }
+    else if (page === "result.html" && location.hash) location.hash = "";
+    else if (!(page === "practice.html" && document.querySelector(".practice"))) location.href = "index.html";
+    return;
+  }
+  const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+  if (!step || document.querySelector(".practice")) return;
+  const scope = menu ? (menu.querySelector(".panel.sub.open") || menu.querySelector("#panel-main")) : document.querySelector("main");
+  const items = [...scope.querySelectorAll(menu ? ".option, .theme-card, .btn" : ".exam-card, .test-card, .row-link")].filter(n => n.offsetParent);
+  if (!items.length) return;
+  e.preventDefault();
+  const at = items.indexOf(document.activeElement);
+  items[at < 0 ? 0 : (at + step + items.length) % items.length].focus();
+});

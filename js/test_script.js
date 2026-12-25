@@ -372,6 +372,31 @@ async function startTest() {
   stopwatch();
 }
 
+document.addEventListener("keydown", (e) => {
+  if (!questions.length || finished || typing(e) || document.querySelector("dialog[open]")) return;
+  const mcq = currentq.type === "mcq";
+  const letter = e.key.toLowerCase();
+  const option = "1234".indexOf(e.key) >= 0 ? "1234".indexOf(e.key) : letter.length === 1 ? "abcd".indexOf(letter) : -1;
+  if (e.key === "ArrowRight") nextNode.click();
+  else if (e.key === "ArrowLeft") backNode.click();
+  else if (mcq && (e.key === "ArrowDown" || e.key === "ArrowUp")) selectOption(((res ?? (e.key === "ArrowDown" ? -1 : 0)) + (e.key === "ArrowDown" ? 1 : 3)) % 4);
+  else if (mcq && option >= 0) selectOption(option); // A-D select options, so B bookmarks only on numerical questions
+  else if (!mcq && /^[0-9]$/.test(e.key)) keyboardinput(`b${e.key}`);
+  else if (!mcq && e.key === "-") keyboardinput("bm");
+  else if (!mcq && e.key === ".") keyboardinput("bd");
+  else if (!mcq && e.key === "Backspace") keyboardinput("bb");
+  else if (e.key === "Enter" && !e.target.closest("button, a")) saveNode.click();
+  else if (letter === "m") reviewNode.click();
+  else if (letter === "c") clearResponseNode.click();
+  else if (letter === "b") bookmarkNode.click();
+  else if (letter === "s") submitNode.click();
+  else if (e.key === "Escape") {
+    if (MENU.isOpen) MENU.close();
+    else if (window.confirm(t("Leave the test? Your saved answers are kept and the timer keeps running."))) window.location.href = "index.html";
+  } else return;
+  e.preventDefault();
+});
+
 reportNode.innerHTML = ICONS.report;
 reportNode.title = t("Report a problem");
 applyI18n();

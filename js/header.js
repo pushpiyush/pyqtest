@@ -13,7 +13,14 @@ headerNode.innerHTML = `<button type="button" class="icon-btn" id="header-menu" 
 <h1 id="header-title" title="PYQtest" onclick="window.location.assign('index.html')">PYQ<em>test</em></h1>
 <a class="streak-pill ${streakInfo().today?.met ? "lit" : ""}" href="goals.html" title="${t("Streak & goals")}">${ICONS.flame}<b>${streakInfo().streak}</b></a>`;
 
-footerNode.innerHTML = `<p>© ${new Date().getFullYear()} PYQtest</p><p>(●'◡'●)</p><a href="https://github.com/pushpiyush" target="_blank">pushpiyush</a>`;
+const footColumn = (title, links) => `<nav><b>${t(title)}</b>${links.map(([href, label]) => `<a href="${href}">${t(label)}</a>`).join("")}</nav>`;
+footerNode.innerHTML = `<div class="foot">
+    <div><p class="foot-brand">PYQ<em>test</em></p><p><small>${t("Practise real previous year papers, free.")}</small></p></div>
+    ${footColumn("Practise", [["index.html", "Tests"], ["practice.html", "Practice"], ["custom.html", "Custom test"]])}
+    ${footColumn("Review", [["result.html", "Results"], ["mistakes.html", "Mistake book"], ["bookmarks.html", "Bookmarks"]])}
+    <nav><b>${t("More")}</b><a href="about.html">${t("About Us")}</a><a href="about.html#faq">${t("FAQs")}</a><button type="button" onclick="showShortcuts()">${t("Keyboard shortcuts")}</button></nav>
+  </div>
+  <div class="foot-end"><span>${t("Designed and built by")} <a href="https://github.com/pushpiyush" target="_blank" rel="noopener">pushpiyush</a>, ${t("so that previous year practice stays free for everyone.")}</span><span>© ${new Date().getFullYear()}</span></div>`;
 
 const menuModalNode = document.createElement("article");
 menuModalNode.id = "menu-modal";
@@ -54,8 +61,8 @@ menuModalNode.innerHTML = `<div id="menu">
   <div class="panel sub" id="panel-offline">
     <button class="option back" onclick="openPanel()">${ICONS.chevron}<span>${t("Offline & install")}</span></button>
     <div class="coffee">
-      <p>${t("Pages you have opened work without internet. Download all papers to take any test offline.")}</p>
-      <button type="button" class="btn" id="download-all">${t("Download all papers (about 40 MB)")}</button>
+      <p>${t("Pages you have opened work without internet. Download the papers you want to take offline.")}</p>
+      <div id="paper-list"></div>
       <p><small id="download-status"></small></p>
       <button type="button" class="btn ghost hide" id="install">${t("Install app")}</button>
     </div>
@@ -82,6 +89,7 @@ function renderCoffee() {
 renderCoffee();
 
 function openPanel(name) {
+  if (name === "offline") listPapers();
   menuNode.querySelectorAll(".panel.sub").forEach(p => p.classList.toggle("open", p.id === `panel-${name}`));
 }
 
@@ -132,23 +140,41 @@ async function savePaper(id) {
   await Promise.allSettled(images.map(async u => cdn.put(u, await fetch(u, { mode: "no-cors" }))));
 }
 
-document.getElementById("download-all").addEventListener("click", async (e) => {
-  const button = e.currentTarget;
+// one row for each paper, with download or remove button
+async function listPapers() {
+  const node = document.getElementById("paper-list");
   const status = document.getElementById("download-status");
-  button.disabled = true;
   try {
     const ids = Object.entries(await getAvailable()).flatMap(([exam, years]) => Object.entries(years).flatMap(([y, list]) => list.map(d => `${EXAMS[exam][2]}${y}${d}`)));
-    for (const [i, id] of ids.entries()) {
-      status.textContent = `${i + 1} / ${ids.length}`;
-      await savePaper(id);
-    }
-    status.textContent = t("All papers are saved.");
+    const cache = await caches.open("pyq-data");
+    const rows = await Promise.all(ids.map(async id => {
+      const saved = !!(await cache.match(`json/${id}.json`));
+      const row = document.createElement("div");
+      row.className = "paper-row";
+      row.innerHTML = `<span>${parseExamId(id).name}</span><button type="button" class="icon-btn ${saved ? "saved" : ""}" title="${t(saved ? "Remove download" : "Download")}">${saved ? ICONS.trash : ICONS.offline}</button>`;
+      row.querySelector("button").addEventListener("click", async (e) => {
+        const button = e.currentTarget;
+        button.disabled = true;
+        status.textContent = t("Loading ...");
+        try {
+          if (saved) await cache.delete(`json/${id}.json`);
+          else await savePaper(id);
+          status.textContent = "";
+          await listPapers();
+        } catch (err) {
+          console.log(err.message);
+          status.textContent = t("Download failed. Please try again.");
+          button.disabled = false;
+        }
+      });
+      return row;
+    }));
+    node.replaceChildren(...rows);
   } catch (err) {
     console.log(err.message);
-    status.textContent = t("Download failed. Please try again.");
+    status.textContent = t("Could not load. Please refresh.");
   }
-  button.disabled = false;
-});
+}
 
 let installPrompt;
 window.addEventListener("beforeinstallprompt", (e) => {

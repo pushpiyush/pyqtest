@@ -1,5 +1,5 @@
 // Makes the site work without internet.
-const SHELL = "pyq-shell-v3";
+const SHELL = "pyq-shell-v4";
 const PAGES = ["", "index", "practice", "custom", "mistakes", "goals", "result", "progress", "bookmarks", "about", "test", "test_preview"].map(p => p ? `${p}.html` : "./");
 const FILES = [
   ...PAGES,

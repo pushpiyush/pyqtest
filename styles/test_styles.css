@@ -1,4 +1,6 @@
 html, body { height: 100%; overflow: hidden; }
+/* installed app on phones reports a wrong viewport height at first, so dvh / vh are not used here */
+body { position: fixed; inset: 0; display: flex; flex-direction: column; height: auto; }
 
 header {
   position: relative;
@@ -6,6 +8,7 @@ header {
   grid-template-columns: 1fr auto auto;
   align-items: center;
   gap: 12px;
+  flex-shrink: 0;
   height: 64px;
   padding: 0 14px;
   background: var(--accent);
@@ -30,7 +33,7 @@ header {
 
 #menu { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: var(--r-sm); cursor: pointer; }
 
-#container { height: calc(100vh - 64px); height: calc(100dvh - 64px); }
+#container { flex: 1; min-height: 0; }
 #main-div { height: 100%; display: flex; flex-direction: column; }
 
 #subnames { display: flex; gap: 8px; overflow-x: auto; padding: 10px 14px; scrollbar-width: none; border-bottom: 1px solid var(--border); }

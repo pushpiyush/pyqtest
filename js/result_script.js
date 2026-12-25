@@ -47,6 +47,16 @@ function timeDonut(a) {
     </div>`;
 }
 
+// question as plain text, for searching it
+function questionText(q) {
+  const node = document.createElement("div");
+  node.innerHTML = q.question;
+  node.querySelectorAll("svg, script, style").forEach(e => e.remove()); // formulas keep their MathML text
+  node.querySelectorAll("p, td, th, br").forEach(e => e.after(" "));
+  const text = node.textContent.replace(/[$\u2061-\u2064]/g, "").replace(/\s+/g, " ").trim();
+  return text.slice(0, 300) || `${testName(current.exam)} question ${q.id}`;
+}
+
 function reviewCard(q) {
   const [response, time] = current.responses[q.id] || [null, 0];
   const status = questionStatus(q, response);
@@ -55,6 +65,7 @@ function reviewCard(q) {
   node.innerHTML = `<div class="q-head">
       <span class="dot" style="--c: ${STATUS[status][1]}"></span>
       <button type="button" class="q-title" aria-expanded="false">Q${q.id} · ${t(q.subject)}<small>${t(STATUS[status][0])} · ${formatTime(time)}</small></button>
+      <a class="icon-btn" href="https://www.google.com/search?q=${encodeURIComponent(questionText(q))}" target="_blank" rel="noopener" title="${t("Search on Google")}" aria-label="${t("Search on Google")}">${ICONS.search}</a>
       <button type="button" class="icon-btn mark"></button>
     </div>`;
   bindBookmark(node.querySelector(".mark"), current.exam, () => q);

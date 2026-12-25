@@ -193,6 +193,19 @@ function createYearOptions(test) {
     .map(y => `<label class="checks"><input type="checkbox" name="yf" value="${y}" checked><span>${y}</span></label>`).join("");
 }
 
+function showStreak() {
+  const info = streakInfo();
+  const goal = getGoal();
+  const value = goalValue(info.today, goal);
+  const node = document.getElementById("streak-card");
+  node.classList.toggle("lit", !!info.today?.met);
+  node.innerHTML = `${ICONS.flame}<div><b>${info.streak} ${t("day streak")}</b> · ${Math.min(value, goal.target)} / ${goal.target} ${t(GOAL_TYPES[goal.type])}
+    <span class="bar"><i style="width: ${Math.min(100, value / goal.target * 100)}%"></i></span></div>${ICONS.chevron}`;
+}
+
+document.querySelectorAll("[data-tile]").forEach(e => e.insertAdjacentHTML("afterbegin", ICONS[e.dataset.tile]));
+showStreak();
+addOldAttempts().then(showStreak);
 setFilterButton();
 window.addEventListener("hashchange", route);
 window.addEventListener("pageshow", (e) => { if (e.persisted) route(); }); // refresh scores on browser back

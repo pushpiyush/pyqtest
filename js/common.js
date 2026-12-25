@@ -15,7 +15,13 @@ const ICONS = {
   terms: svg('<path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7M9 8h3"/>'),
   about: svg('<circle cx="12" cy="12" r="8"/><path d="M12 11v6M12 7.5v.1"/>'),
   chevron: svg('<path d="M9 5l7 7-7 7"/>'),
-  filter: svg('<path d="M4 6h16M7 12h10M10 18h4"/>')
+  filter: svg('<path d="M4 6h16M7 12h10M10 18h4"/>'),
+  practice: svg('<path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/>'),
+  mistakes: svg('<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM9 9l6 6M15 9l-6 6"/>'),
+  custom: svg('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'),
+  flame: svg('<path d="M12 3c1 4 6 6 6 11a6 6 0 01-12 0c0-3 2-4 3-7 1.5 1 2 2 2 3 1-2 1-4 1-7z"/>'),
+  offline: svg('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'),
+  gear: svg('<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M18.400 5.600l-2.100 2.100M7.700 16.300l-2.100 2.100"/>')
 };
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -56,7 +62,9 @@ function countUp(node) {
 // ---------- bookmark ----------
 let noteDialog;
 
-function openNote(exam, q, done) {
+function openNote(testId, question, done) {
+  const { exam, qid } = origin(testId, question);
+  const q = { id: qid, subject: question.subject };
   if (!noteDialog) {
     noteDialog = document.createElement("dialog");
     noteDialog.className = "sheet";
@@ -88,7 +96,11 @@ function openNote(exam, q, done) {
 // click: add or remove. long press or right click: add a note.
 function bindBookmark(button, exam, getQuestion, done = () => {}) {
   let timer, long = false;
-  const paint = () => button.classList.toggle("saved", !!getBookmark(exam, getQuestion().id));
+  const isSaved = () => {
+    const src = origin(exam, getQuestion());
+    return getBookmark(src.exam, src.qid);
+  };
+  const paint = () => button.classList.toggle("saved", !!isSaved());
   const changed = () => { paint(); done(); };
   const note = () => { long = true; openNote(exam, getQuestion(), changed); };
   button.innerHTML = ICONS.bookmark;
@@ -103,9 +115,10 @@ function bindBookmark(button, exam, getQuestion, done = () => {}) {
     e.preventDefault();
     if (long) return;
     const q = getQuestion();
-    const saved = getBookmark(exam, q.id);
+    const src = origin(exam, q);
+    const saved = isSaved();
     if (saved?.note) return openNote(exam, q, changed); // don't lose a note by a single click
-    setBookmark(exam, q.id, saved ? null : { exam, qid: q.id, subject: q.subject, note: "", at: Date.now() });
+    setBookmark(src.exam, src.qid, saved ? null : { ...src, subject: q.subject, note: "", at: Date.now() });
     changed();
   });
   paint();
@@ -134,3 +147,19 @@ function questionHTML(q, response = null, showAnswer = false) {
   }
   return `<div class="q-body">${q.question}${answers}${key}</div>`;
 }
+
+// shown once when the daily goal is reached
+function celebrate() {
+  if (!sessionStorage.getItem("celebrate") || document.body.dataset.page === "test") return;
+  sessionStorage.removeItem("celebrate");
+  const box = document.createElement("div");
+  box.className = "celebrate";
+  box.innerHTML = `${Array.from({ length: 36 }, (_, i) => `<i style="left: ${Math.random() * 100}%; animation-delay: ${Math.random() * 0.6}s; background: hsl(${i * 47}, 85%, 60%)"></i>`).join("")}
+    <div>${ICONS.flame}<b>${streakInfo().streak}</b><span>${t("Daily goal reached!")}</span></div>`;
+  document.body.append(box);
+  box.addEventListener("click", () => box.remove());
+  setTimeout(() => box.remove(), 3500);
+}
+window.addEventListener("load", celebrate);
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(err => console.log(err.message));

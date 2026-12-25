@@ -73,7 +73,10 @@ function showReview(filter) {
   const list = paper.filter(q => {
     if (filter === "all") return true;
     if (filter === "review") return current.review.includes(q.id);
-    if (filter === "bookmarked") return !!getBookmark(current.exam, q.id);
+    if (filter === "bookmarked") {
+      const src = origin(current.exam, q);
+      return !!getBookmark(src.exam, src.qid);
+    }
     return questionStatus(q, current.responses[q.id]?.[0]) === filter;
   });
   document.getElementById("review-filters").innerHTML = Object.entries(FILTERS).map(([key, label]) =>

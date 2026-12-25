@@ -6,12 +6,12 @@ const footerNode = document.getElementsByTagName("footer")[0];
 let menuOpen = false;
 
 const THEMES = { light: "Sand", dark: "Midnight", light2: "Ocean", dark2: "Forest", light3: "Lilac", dark3: "Neon", light4: "Indigo", dark4: "Nebula" };
-const NAV = [["index.html", "home", "Home"], ["result.html", "results", "Results"], ["progress.html", "progress", "Progress"], ["bookmarks.html", "bookmark", "Bookmarks"]];
+const NAV = [["index.html", "home", "Home"], ["practice.html", "practice", "Practice"], ["custom.html", "custom", "Custom test"], ["mistakes.html", "mistakes", "Mistake book"], ["goals.html", "flame", "Streak & goals"], ["result.html", "results", "Results"], ["progress.html", "progress", "Progress"], ["bookmarks.html", "bookmark", "Bookmarks"]];
 const PAGE = location.pathname.split("/").pop() || "index.html";
 
 headerNode.innerHTML = `<button type="button" class="icon-btn" id="header-menu" onclick="toggleMenu()" title="${t("Menu")}">${ICONS.menu}</button>
 <h1 id="header-title" title="PYQtest" onclick="window.location.assign('index.html')">PYQ<em>test</em></h1>
-<a class="icon-btn" href="bookmarks.html" title="${t("Bookmarks")}">${ICONS.bookmark}</a>`;
+<a class="streak-pill ${streakInfo().today?.met ? "lit" : ""}" href="goals.html" title="${t("Streak & goals")}">${ICONS.flame}<b>${streakInfo().streak}</b></a>`;
 
 footerNode.innerHTML = `<p>© ${new Date().getFullYear()} PYQtest</p><p>(●'◡'●)</p><a href="https://github.com/pushpiyush" target="_blank">pushpiyush</a>`;
 
@@ -29,6 +29,7 @@ menuModalNode.innerHTML = `<div id="menu">
     ${row("theme", "Theme", `onclick="openPanel('theme')"`)}
     ${row("language", "Language", `onclick="openPanel('language')"`)}
     ${row("coffee", "Buy Me A Coffee", `onclick="openPanel('coffee')"`)}
+    ${row("offline", "Offline & install", `onclick="openPanel('offline')"`)}
     <hr>
     ${row("faq", "FAQs", 'href="about.html#faq"', "a")}
     ${row("terms", "Terms & Conditions", 'href="about.html#terms"', "a")}
@@ -49,6 +50,15 @@ menuModalNode.innerHTML = `<div id="menu">
   <div class="panel sub" id="panel-coffee">
     <button class="option back" onclick="openPanel()">${ICONS.chevron}<span>${t("Buy Me A Coffee")}</span></button>
     <div class="coffee"></div>
+  </div>
+  <div class="panel sub" id="panel-offline">
+    <button class="option back" onclick="openPanel()">${ICONS.chevron}<span>${t("Offline & install")}</span></button>
+    <div class="coffee">
+      <p>${t("Pages you have opened work without internet. Download all papers to take any test offline.")}</p>
+      <button type="button" class="btn" id="download-all">${t("Download all papers (about 40 MB)")}</button>
+      <p><small id="download-status"></small></p>
+      <button type="button" class="btn ghost hide" id="install">${t("Install app")}</button>
+    </div>
   </div>
 </div>`;
 
@@ -107,3 +117,43 @@ function markChoices() {
 markChoices();
 applyI18n();
 reveal();
+
+// ---------- offline ----------
+async function savePaper(id) {
+  const cache = await caches.open("pyq-data");
+  const url = `json/${id}.json`;
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(url);
+  await cache.put(url, response.clone());
+  // pictures of the questions
+  const text = JSON.stringify(await response.json());
+  const images = [...new Set(text.match(/https:\/\/[^"'\\ )]+\.(png|jpe?g|webp|gif)[^"'\\ )]*/gi) || [])];
+  const cdn = await caches.open("pyq-cdn");
+  await Promise.allSettled(images.map(async u => cdn.put(u, await fetch(u, { mode: "no-cors" }))));
+}
+
+document.getElementById("download-all").addEventListener("click", async (e) => {
+  const button = e.currentTarget;
+  const status = document.getElementById("download-status");
+  button.disabled = true;
+  try {
+    const ids = Object.entries(await getAvailable()).flatMap(([exam, years]) => Object.entries(years).flatMap(([y, list]) => list.map(d => `${EXAMS[exam][2]}${y}${d}`)));
+    for (const [i, id] of ids.entries()) {
+      status.textContent = `${i + 1} / ${ids.length}`;
+      await savePaper(id);
+    }
+    status.textContent = t("All papers are saved.");
+  } catch (err) {
+    console.log(err.message);
+    status.textContent = t("Download failed. Please try again.");
+  }
+  button.disabled = false;
+});
+
+let installPrompt;
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  installPrompt = e;
+  document.getElementById("install").classList.remove("hide");
+});
+document.getElementById("install").addEventListener("click", () => installPrompt?.prompt());

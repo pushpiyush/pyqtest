@@ -143,3 +143,15 @@ h3.section-title {
 }
 
 @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
+.streak-card { display: flex; align-items: center; gap: 14px; margin-top: 16px; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--accent); box-shadow: var(--shadow); color: inherit; text-decoration: none; animation: rise 0.6s var(--ease); }
+.streak-card > .icon:first-child { width: 38px; height: 38px; color: var(--idle); }
+.streak-card.lit > .icon:first-child { color: #ff8a00; fill: #ff8a00; }
+.streak-card div { flex: 1; font-size: 13px; }
+.streak-card .bar { display: block; height: 8px; margin-top: 7px; border-radius: 9px; background: var(--border); overflow: hidden; }
+.streak-card .bar i { display: block; height: 100%; background: #ff8a00; animation: grow 1s var(--ease); }
+@keyframes grow { from { width: 0; } }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 12px 0 22px; }
+.tiles a { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 6px; border: 1px solid var(--border); border-radius: var(--r); background: var(--accent); color: inherit; font-size: 12px; font-weight: 600; text-align: center; text-decoration: none; transition: transform 0.3s var(--ease), border-color 0.2s; }
+.tiles a:hover { transform: translateY(-4px); border-color: var(--brand); }
+.tiles .icon { color: var(--brand); }

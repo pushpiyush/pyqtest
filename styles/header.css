@@ -168,3 +168,12 @@ kbd { min-width: 76px; padding: 4px 8px; border: 1px solid var(--border); border
 .paper-row span { flex: 1; }
 .paper-row .icon-btn { flex-shrink: 0; }
 .paper-row .icon-btn.saved .icon { fill: none; animation: none; }
+
+/* desktop: menu docked at the left, page moves beside it */
+@media (min-width: 900px) {
+  body.menu-open { padding-left: 260px; }
+  body.menu-open > header { margin-left: -260px; }
+  #menu-modal { right: auto; width: 260px; background: none; backdrop-filter: none; }
+  #menu { width: 100%; border-radius: 0; box-shadow: none; }
+  body:not(.menu-ready) :is(#menu-modal, #menu) { transition: none; }
+}

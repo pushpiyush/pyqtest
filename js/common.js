@@ -1,6 +1,7 @@
 // Icons, bookmark button, animations and question view shared by the pages.
 const svg = (d) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const ICONS = {
+  search: svg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'),
   menu: svg('<path d="M4 7h16M4 12h11M4 17h16"/>'),
   close: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
   home: svg('<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'),
@@ -200,7 +201,7 @@ document.addEventListener("keydown", (e) => {
   if (e.defaultPrevented || typing(e) || document.querySelector("dialog[open]")) return;
   if (e.key === "?") return showShortcuts();
   if (document.body.dataset.page === "test") return;
-  const menu = document.querySelector("#menu-modal.open");
+  const menu = window.matchMedia("(min-width: 900px)").matches ? document.activeElement?.closest("#menu-modal.open") : document.querySelector("#menu-modal.open");
   if (e.key === "Escape" && !menu) {
     const page = location.pathname.split("/").pop() || "index.html";
     if (page === "index.html") { if (location.hash) location.hash = ""; }

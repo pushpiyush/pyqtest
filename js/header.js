@@ -4,6 +4,7 @@ const COFFEE = { upi: "", link: "" };   // e.g. { upi: "name@bank", link: "https
 const headerNode = document.getElementsByTagName("header")[0];
 const footerNode = document.getElementsByTagName("footer")[0];
 let menuOpen = false;
+const DESKTOP = window.matchMedia("(min-width: 900px)"); // the menu stays beside the page
 
 const THEMES = { light: "Sand", dark: "Midnight", light2: "Ocean", dark2: "Forest", light3: "Lilac", dark3: "Neon", light4: "Indigo", dark4: "Nebula" };
 const NAV = [["index.html", "home", "Home"], ["practice.html", "practice", "Practice"], ["custom.html", "custom", "Custom test"], ["mistakes.html", "mistakes", "Mistake book"], ["goals.html", "flame", "Streak & goals"], ["result.html", "results", "Results"], ["progress.html", "progress", "Progress"], ["bookmarks.html", "bookmark", "Bookmarks"]];
@@ -93,16 +94,28 @@ function openPanel(name) {
   menuNode.querySelectorAll(".panel.sub").forEach(p => p.classList.toggle("open", p.id === `panel-${name}`));
 }
 
-function toggleMenu() {
-  menuOpen = !menuOpen;
+function setMenu(open) {
+  menuOpen = open;
   menuModalNode.classList.toggle("open", menuOpen);
+  document.body.classList.toggle("menu-open", menuOpen);
   headerMenuNode.innerHTML = menuOpen ? ICONS.close : ICONS.menu;
   headerMenuNode.classList.toggle("spin", menuOpen);
   if (!menuOpen) openPanel();
 }
 
+function toggleMenu() {
+  setMenu(!menuOpen);
+  if (DESKTOP.matches) localStorage.setItem("menu", menuOpen ? "open" : "closed");
+}
+
+// open by default on desktop, unless the user has closed it
+const dockMenu = () => setMenu(DESKTOP.matches && localStorage.getItem("menu") !== "closed");
+dockMenu();
+DESKTOP.addEventListener("change", dockMenu);
+requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add("menu-ready")));
+
 menuModalNode.addEventListener("click", (event) => { if (event.target === menuModalNode) toggleMenu(); });
-document.addEventListener("keydown", (event) => { if (event.key === "Escape" && menuOpen) toggleMenu(); });
+document.addEventListener("keydown", (event) => { if (event.key === "Escape" && menuOpen && !DESKTOP.matches) toggleMenu(); });
 
 const theme = {
   changeTheme(themeName) {

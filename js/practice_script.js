@@ -147,7 +147,7 @@ function leave() {
 }
 
 document.addEventListener("keydown", (e) => {
-  if (!practiceNode.querySelector(".practice") || typing(e) || document.querySelector("dialog[open], #menu-modal.open")) return;
+  if (!practiceNode.querySelector(".practice") || typing(e) || document.querySelector("dialog[open]") || document.querySelector("#menu-modal.open") && window.matchMedia("(max-width: 899px)").matches) return;
   const state = states[index];
   const letter = e.key.toLowerCase();
   const number = "1234".indexOf(e.key) >= 0 ? "1234".indexOf(e.key) : letter.length === 1 ? "abcd".indexOf(letter) : -1;

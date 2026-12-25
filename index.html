@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PYQtest</title>
   <script src="js/boot.js"></script>
+  <link rel="manifest" href="manifest.webmanifest">
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles/theme.css">
   <link rel="stylesheet" href="styles/header.css">
@@ -20,6 +21,12 @@
   <header></header>
   <main>
     <div class="intro"><h2 data-i18n>Practise real previous year papers, free.</h2></div>
+    <a id="streak-card" class="streak-card" href="goals.html"></a>
+    <div class="tiles">
+      <a href="practice.html" data-tile="practice"><span data-i18n>Practice</span></a>
+      <a href="custom.html" data-tile="custom"><span data-i18n>Custom test</span></a>
+      <a href="mistakes.html" data-tile="mistakes"><span data-i18n>Mistake book</span></a>
+    </div>
     <div id="crumbs"><button type="button" onclick="navExamNameClick()" data-i18n>Exams</button><span id="nav-exam-name"></span></div>
 
     <section id="exam-section">

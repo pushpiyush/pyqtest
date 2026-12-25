@@ -7,7 +7,7 @@ const FILES = [
   ...["theme", "header", "styles", "pages", "test_styles"].map(f => `styles/${f}.css`),
   "json/available.json", "icons/jee_mains.webp", "icons/jee_mains9.png", "icons/app-192.png", "icons/app-512.png", "manifest.webmanifest"
 ];
-const OUTSIDE = ["cdn.jsdelivr.net", "fonts.googleapis.com", "fonts.gstatic.com", "app-content.cdn.examgoal.net"];
+const OUTSIDE = ["cdn.jsdelivr.net", "fonts.googleapis.com", "fonts.gstatic.com", "app-content.cdn.examgoal.net", "app-content.fly-assets.uk", "imagex.cdn.examgoal.net"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil((async () => {
